@@ -4,6 +4,16 @@ Aplicație de exersat vocabular german-român, sub formă de PWA (Progressive We
 
 ## Actualizări recente
 
+**v148 — planul zilei**
+
+- **„Azi” îți spune ce ai de făcut:** cuvintele care trebuie repetate și cele noi. Fiecare cuvânt revine când ești aproape să-l uiți, tot mai rar pe măsură ce îl știi (algoritmul FSRS-6, parametrii impliciți, țintă de reținere 90%). Când planul e gata, aplicația o spune; poți face oricâte runde în plus.
+- **Cuvinte noi pe zi:** 0, 5, 10 (implicit) sau 20, din „Ce exersezi”. Repetările sunt plafonate la 60 pe zi, ca o pauză lungă să nu lase un munte de restanțe.
+- **Progresul vechi rămâne.** Pentru cuvintele exersate deja, planul pornește de la o estimare din istoricul lor. Datele noi (`fs`, `fd`, `f0`) stau în statistica fiecărui cuvânt, deci intră în backup.
+- **Seria de zile crește la primul răspuns**, nu la simpla deschidere a aplicației. Seria existentă se păstrează.
+- **Lista ta din CSV sau Excel rămâne după repornire** și intră în backup (cheie nouă `karteikarten_customList`). Se scoate din Setări → Backup și fișiere.
+- „Ordinea cuvintelor”: „Inteligent” a devenit „Pe plan”; „La întâmplare” rămâne ca înainte.
+- Testat: calculele coincid cu biblioteca ts-fsrs 5.4.2 pe 4.800 de răspunsuri generate; 120 de zile simulate (10 cuvinte noi pe zi, 90% corecte) cer în medie 33–58 de răspunsuri pe zi după prima săptămână. Neverificat pe telefoane reale.
+
 **v147 — refresh: aspect nou, patru file, trei exerciții noi**
 
 - **Aspect nou („Fișă modernă”)** pe toate ecranele, cu temă deschisă și întunecată: fișa e singurul element ridicat, fără contururi negre, steag, linii de caiet sau emoji pe post de iconițe. Font nou pentru interfață, Figtree; cuvintele rămân în Literata.
@@ -406,7 +416,7 @@ Audit din decembrie 2026, pe tot proiectul, cu șase roluri independente (UX/UI,
 ## Funcționalități
 
 - **Runda de 15 cuvinte:** germană ⇄ română, 4 variante din aceeași categorie gramaticală, pronunție și link dict.cc. Greșelile revin în aceeași rundă.
-- **Niveluri** A1–B2, Suplimentar, Îngrijire, cuvintele tale și liste CSV/TSV/XLSX, combinabile. Direcție la alegere, ordine „inteligentă” sau la întâmplare.
+- **Niveluri** A1–B2, Suplimentar, Îngrijire, cuvintele tale și liste CSV/TSV/XLSX, combinabile. Direcție la alegere, ordine după planul zilei (repetare la intervale, FSRS-6) sau la întâmplare.
 - **Exerciții separate:** der/die/das, numere-ore-date după auz, conjugare (137 de verbe, 4.110 întrebări), antonime și sinonime (426 de întrebări), perechi, greșeli de reluat.
 - **Cuvinte:** căutare scrisă și vocală, tolerantă la diacritice; adaugi cuvintele care lipsesc; liste cu cele exersate și greșite.
 - **Vorbește (opțional, cu cheia ta Claude):** conversație tradusă, traducere, corectură, simplificare, texte din cuvintele tale, descriere de poze, partener de conversație.

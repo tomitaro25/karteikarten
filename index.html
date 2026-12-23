@@ -137,9 +137,9 @@
   .panel{ background:var(--card-bg); border:1px solid var(--line); border-radius:var(--r); padding:4px 16px; }
 
   /* ---------- bannere ---------- */
-  .install-banner{ display:flex; align-items:center; gap:8px; margin:8px auto 0; padding:10px 8px 10px 14px; width:calc(100% - 32px); max-width:728px;
+  .install-banner{ display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:8px; margin:8px auto 0; padding:10px 8px 10px 14px; width:calc(100% - 32px); max-width:728px;
     background:var(--paper-dark); border-radius:var(--r); flex-shrink:0; }
-  .install-banner span{ flex:1; font-size:0.875rem; line-height:1.35; }
+  .install-banner span{ flex:1 1 9rem; font-size:0.875rem; line-height:1.35; }
   .install-banner-btn{ font:600 0.875rem var(--font-ui); background:var(--ink); color:var(--on-ink); border:0; border-radius:10px; padding:0 14px; min-height:44px; flex-shrink:0; }
   .install-banner-close{ background:none; border:0; width:44px; height:44px; font-size:1rem; flex-shrink:0; }
   body.in-ex #installBanner, body.in-ex #backupReminderBanner, body.in-ex #updateBanner{ display:none !important; }
@@ -339,7 +339,7 @@
       <button class="go" id="goBtn"></button>
       <button class="row" id="practiceBtn"><span>Ce exersezi<small id="summaryLine"></small></span><svg class="i"><use href="#i-next"/></svg></button>
       <button class="row" id="mistakesBtn"><span>Greșeli de reluat</span><strong id="mistakesCount">0</strong></button>
-      <div class="row"><span>Zile la rând</span><strong id="streakCount">0</strong></div>
+      <div class="row"><span>Zile la rând<small id="streakHint" hidden>Răspunde la o întrebare azi, ca să păstrezi seria</small></span><strong id="streakCount">0</strong></div>
     </div>
     <div class="lab">Exersează altceva</div>
     <button class="row" id="artBtn"><span><b><span class="art art-der">der</span> <span class="art art-die">die</span> <span class="art art-das">das</span></b><small>Ghicești articolul, afli regula</small></span><svg class="i"><use href="#i-next"/></svg></button>
@@ -472,10 +472,20 @@
     <div class="sheet-section">
       <div class="sheet-label">Ordinea cuvintelor</div>
       <div class="chip-row">
-        <span class="chip mode-chip active" data-mode="smart">Inteligent</span>
+        <span class="chip mode-chip active" data-mode="smart">Pe plan</span>
         <span class="chip mode-chip" data-mode="random">La întâmplare</span>
       </div>
-      <div class="upload-status">„Inteligent” aduce mai des cuvintele noi și greșite, mai rar pe cele știute.</div>
+      <div class="upload-status">„Pe plan”: fiecare cuvânt revine când ești aproape să-l uiți, tot mai rar pe măsură ce îl știi.</div>
+    </div>
+    <div class="sheet-section" id="newPerDayBox">
+      <div class="sheet-label">Cuvinte noi pe zi</div>
+      <div class="chip-row">
+        <span class="chip new-chip" data-new="0">Niciunul</span>
+        <span class="chip new-chip" data-new="5">5</span>
+        <span class="chip new-chip active" data-new="10">10</span>
+        <span class="chip new-chip" data-new="20">20</span>
+      </div>
+      <div class="upload-status">Repetările cresc cu timpul. Dacă se adună prea multe, alege mai puține cuvinte noi.</div>
     </div>
   </div>
 </div>
@@ -535,6 +545,7 @@
         <button class="btn-block" id="templateBtn"><span>Descarcă model CSV</span></button>
       </div>
       <div class="upload-status" id="uploadStatus"></div>
+      <button class="btn-block" id="removeListBtn" hidden><span>Scoate lista</span></button>
     </div>
     <div class="sheet-section">
       <div class="sheet-label">Export CSV</div>
@@ -1020,7 +1031,7 @@
 <script>
 
 /* Sursa completa e in vocab-data.js (VOCAB_DATA), incarcat separat pentru cache offline curat. */
-const APP_VERSION = 'v147'; // aceeasi versiune ca CACHE_NAME din sw.js
+const APP_VERSION = 'v148'; // aceeasi versiune ca CACHE_NAME din sw.js
 if(typeof VOCAB_DATA === 'undefined'){
   document.getElementById('home').hidden = true; document.getElementById('exScreen').hidden = false; document.body.classList.add('ended');
   document.getElementById('card').innerHTML = '<div class="warning">Vocabularul nu s-a putut încărca. Verifică internetul și reîncarcă pagina; progresul tău e în siguranță.<br><br><button class="restart-btn" id="reloadAppBtn">Reîncarcă</button></div>';
@@ -1034,7 +1045,8 @@ let customWords = [];
 let selectedLevels = new Set(["A1"]);
 let customActive = false;
 let selectedDirection = 'mixed'; // 'mixed' | 'de-ro' | 'ro-de'
-let practiceMode = 'smart'; // 'smart' (repetitie spatiata) | 'random'
+let practiceMode = 'smart'; // 'smart' (planul zilei) | 'random'
+let newPerDay = 10;
 let wordStats = {};
 
 let pool = [];
@@ -1130,6 +1142,7 @@ window.addEventListener('storage', (e)=>{
   else if(e.key === 'karteikarten_myWords'){ loadMyWords(); updateMyWordsChipLabel(); refreshHome(); }
   else if(e.key === 'karteikarten_artStats') loadTrainerData();
   else if(e.key === 'karteikarten_days') loadTrainerData();
+  else if(e.key === 'karteikarten_customList'){ loadCustomList(); refreshHome(); }
 });
 
 /* ---------- preferences persistence (niveluri, directie, mod, B2 scope/teme) ---------- */
@@ -1138,7 +1151,8 @@ function savePreferences(){
     const prefs = {
       levels: Array.from(selectedLevels),
       direction: selectedDirection,
-      mode: practiceMode
+      mode: practiceMode,
+      newPerDay
     };
     localStorage.setItem('karteikarten_prefs', JSON.stringify(prefs));
   }catch(e){}
@@ -1158,6 +1172,12 @@ function loadPreferences(){
         chip.classList.toggle('active', selectedLevels.has(chip.dataset.level));
       });
     }
+    else if(Array.isArray(prefs.levels) && customActive){ // doar lista proprie, fara niveluri
+      selectedLevels = new Set();
+      document.querySelectorAll('.level-chip').forEach(chip => chip.classList.remove('active'));
+    }
+    if([0, 5, 10, 20].includes(prefs.newPerDay)) newPerDay = prefs.newPerDay;
+    document.querySelectorAll('.new-chip').forEach(c => c.classList.toggle('active', +c.dataset.new === newPerDay));
     if(prefs.direction){
       selectedDirection = prefs.direction;
       document.querySelectorAll('.direction-chip').forEach(chip=>{
@@ -1200,11 +1220,99 @@ function updateMyWordsChipLabel(){
   if(chip) chip.textContent = `Cuvintele mele (${myWords.length})`;
 }
 
+/* ---------- planul zilei: FSRS-6 (parametrii impliciti, tinta de retinere 90%) ----------
+   Pe langa statistica existenta, fiecare cuvant are fs = stabilitate (zile pana scade retinerea la 90%),
+   fd = dificultate (1-10) si f0 = prima intalnire. Sunt campuri in wordStats, deci intra in backup si se
+   combina ca restul. Cuvintele exersate inainte de v148 pornesc de la o estimare din istoricul lor. */
+const FSRS_W = [0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
+const REVIEWS_PER_DAY = 60; // dupa o pauza lunga, restantele se impart pe mai multe zile
+const clampNum = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+const dayNum = (ts)=>{ const d = new Date(ts); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }; // zile LOCALE
+const intervalDays = (stab) => clampNum(Math.round(stab), 1, 365);
+const recallChance = (days, stab) => Math.pow(1 + (Math.pow(0.9, -1 / FSRS_W[20]) - 1) * days / stab, -FSRS_W[20]);
+const startDifficulty = (g) => clampNum(FSRS_W[4] - Math.exp((g - 1) * FSRS_W[5]) + 1, 1, 10);
+function memoryOf(s){
+  const today = dayNum(Date.now());
+  let stab = s.fs, diff = s.fd;
+  if(!(stab > 0 && stab <= 36500 && diff >= 1 && diff <= 10)){ // exersat inainte de v148
+    stab = s.mistakeFlag && !s.streak ? 0.5 : [1, 2.3, 5, 10, 20, 35][Math.min(5, Math.floor(nonNegNum(s.streak)))];
+    diff = clampNum(3 + 6 * (1 - nonNegNum(s.correct) / Math.max(1, nonNegNum(s.attempts))), 1, 10);
+  }
+  const last = s.lastSeenAt ? Math.min(today, dayNum(s.lastSeenAt)) : today - intervalDays(stab);
+  return { stab, diff, elapsed: today - last, due: last + intervalDays(stab) };
+}
+function nextMemory(m, correct){
+  const w = FSRS_W, g = correct ? 3 : 1, { stab: s, diff: d } = m;
+  let ns;
+  if(m.elapsed === 0){ // a doua oara in aceeasi zi
+    const inc = Math.pow(s, -w[19]) * Math.exp(w[17] * (g - 3 + w[18]));
+    ns = s * (correct ? Math.max(inc, 1) : inc);
+  } else {
+    const p = recallChance(m.elapsed, s);
+    ns = correct
+      ? s * (1 + Math.exp(w[8]) * (11 - d) * Math.pow(s, -w[9]) * (Math.exp((1 - p) * w[10]) - 1))
+      : Math.min(s / Math.exp(w[17] * w[18]), w[11] * Math.pow(d, -w[12]) * (Math.pow(s + 1, w[13]) - 1) * Math.exp((1 - p) * w[14]));
+  }
+  const moved = d - w[6] * (g - 3) * (10 - d) / 9;
+  return { stab: clampNum(ns, 0.001, 36500), diff: clampNum(w[7] * (w[4] - Math.exp(3 * w[5]) + 1) + (1 - w[7]) * moved, 1, 10) };
+}
+function updateMemory(s, correct){
+  const g = correct ? 3 : 1;
+  const next = s.attempts ? nextMemory(memoryOf(s), correct) : { stab: FSRS_W[g - 1], diff: startDifficulty(g) };
+  if(!s.attempts) s.f0 = Date.now();
+  s.fs = +next.stab.toFixed(4); s.fd = +next.diff.toFixed(4);
+}
+// Ce e de facut azi: repetarile scadente (cele mai aproape de uitare primele) si cuvintele noi ramase
+function planToday(words = activeWords()){
+  const today = dayNum(Date.now()), map = allWordsById();
+  let newToday = 0, reviewed = 0;
+  Object.keys(wordStats).forEach(id=>{
+    const s = wordStats[id], w = map[id];
+    if(!w || DIRECTION_AGNOSTIC_LEVELS.has(w.level) || !s.lastSeenAt || dayNum(s.lastSeenAt) !== today) return;
+    if(s.f0 && dayNum(s.f0) === today) newToday++; else reviewed++;
+  });
+  const due = [], fresh = [], rest = [];
+  let tomorrow = 0;
+  words.forEach(w=>{
+    const s = wordStats[w.id];
+    if(!s || !s.attempts){ fresh.push(w); return; }
+    const m = memoryOf(s);
+    if(m.due <= today) due.push({ w, p: recallChance(m.elapsed, m.stab) });
+    else { if(m.elapsed) rest.push(w); if(m.due === today + 1) tomorrow++; }
+  });
+  due.sort((a, b) => a.p - b.p);
+  const room = clampNum(REVIEWS_PER_DAY - reviewed, 0, due.length);
+  return {
+    due: due.slice(0, room).map(x => x.w), late: due.slice(room).map(x => x.w), fresh, rest,
+    newLeft: clampNum(newPerDay - newToday, 0, fresh.length),
+    tomorrow: Math.min(REVIEWS_PER_DAY, tomorrow + due.length - room)
+  };
+}
+function planRound(words, size){
+  const p = planToday(words);
+  if(p.due.length + p.newLeft){
+    const news = Math.min(p.newLeft, Math.max(5, size - p.due.length));
+    return shuffle(p.due.slice(0, size - news).concat(weightedSample(p.fresh, news)));
+  }
+  // planul e gata, dar vrei inca o runda: restante, apoi cuvinte nevazute azi, apoi orice
+  const out = p.late.slice(0, size);
+  [p.rest.concat(newPerDay ? p.fresh : []), words].forEach(list=>{
+    if(out.length < size) out.push(...weightedSample(list.filter(w => !out.includes(w)), size - out.length));
+  });
+  return shuffle(out);
+}
+const planText = (p)=> [p.due.length && `${p.due.length} de repetat`, p.newLeft && (p.newLeft === 1 ? '1 nou' : `${p.newLeft} noi`)].filter(Boolean).join(' · ');
+const doneText = (p)=>{
+  const next = [p.tomorrow && `${p.tomorrow} de repetat`, newPerDay && p.fresh.length && `${Math.min(newPerDay, p.fresh.length)} noi`].filter(Boolean).join(' · ');
+  return 'Gata pe azi.' + (next ? ` Mâine: ${next}` : '');
+};
+
 function recordAnswer(id, correct){
   noteAnswer();
   if(!wordStats[id]) wordStats[id] = {attempts:0, correct:0, streak:0, mistakeFlag:false};
   if(wordStats[id].streak === undefined) wordStats[id].streak = 0; // migrare date vechi, fara camp streak
   if(wordStats[id].mistakeFlag === undefined) wordStats[id].mistakeFlag = false; // migrare, fara camp mistakeFlag
+  updateMemory(wordStats[id], correct); // inainte de attempts/lastSeenAt: are nevoie de starea veche
   wordStats[id].attempts++;
   wordStats[id].lastSeenAt = Date.now();
   if(correct){
@@ -2503,7 +2611,8 @@ function buildRound(kind = 'normal'){
   }
   const size = Math.min(roundSize, words.length);
   const smart = practiceMode === 'smart' && kind !== 'mistakes';
-  pool = smart ? weightedSample(words, size) : shuffle(words).slice(0, size);
+  pool = !smart ? shuffle(words).slice(0, size)
+    : kind === 'normal' ? planRound(words, size) : weightedSample(words, size);
   startRound(kind, questionsFor(pool, words, small));
 }
 // la greseli pot ramane 1-3 cuvinte: variantele gresite se iau din tot vocabularul
@@ -2672,14 +2781,16 @@ function showEndScreen(){
   document.body.classList.add('ended');
   setRoundProgress(1, '');
   const rows = r.wrong.map(wrongRow);
+  const plan = r.kind === 'normal' && practiceMode === 'smart' ? planToday() : null;
+  const left = plan ? planText(plan) : '';
   const card = document.getElementById('card');
   card.innerHTML = `
     <div class="end-screen">
       <div class="fisa"><div class="end-row"><div class="score-big">${r.right} din ${r.base}</div><div class="stamp-final" lang="de">Fertig!</div></div>
-        <div class="score-sub">${rows.length ? 'din prima încercare' : r.right === r.base ? 'fără nicio greșeală' : 'corecte'}</div></div>
+        <div class="score-sub">${rows.length ? 'din prima încercare' : r.right === r.base ? 'fără nicio greșeală' : 'corecte'}</div>${plan ? `<div class="score-sub" id="planNote">${left ? 'Rămân azi: ' + left : doneText(plan)}</div>` : ''}</div>
       ${rows.length ? `<div class="lab">De reținut</div>${rows.map((x, i) => `<div class="row"><span><b lang="de">${x.main}</b><small>${x.sub}</small></span><button class="speak-btn" data-say="${i}" aria-label="Ascultă">${icon('snd')}</button></div>`).join('')}
         <button class="restart-btn" id="repeatBtn">Repetă greșelile</button>` : ''}
-      <button class="${rows.length ? 'btn-block' : 'restart-btn'}" id="restartBtn" style="justify-content:center;">Rundă nouă</button>
+      <button class="${rows.length ? 'btn-block' : 'restart-btn'}" id="restartBtn" style="justify-content:center;">${left ? 'Continuă planul' : plan ? 'Încă o rundă' : 'Rundă nouă'}</button>
       <button class="plain-btn" data-go="home">Înapoi la Azi</button>
     </div>`;
   document.getElementById('nextBtnBottom').classList.remove('show');
@@ -2914,17 +3025,22 @@ function refreshHome(){
   const isNew = !Object.keys(wordStats).length && lsGet('karteikarten_prefs') === null;
   document.getElementById('firstPick').hidden = !isNew;
   document.getElementById('todayMain').hidden = isNew;
-  document.getElementById('goBtn').innerHTML = normalRound
+  const plan = !normalRound && practiceMode === 'smart' ? planToday() : null, todo = plan ? planText(plan) : '';
+  document.getElementById('newPerDayBox').hidden = practiceMode !== 'smart';
+  document.getElementById('goBtn').innerHTML = plan ? (todo ? `Începe runda<small>${todo}</small>` : `Încă o rundă<small>${doneText(plan)}</small>`) : normalRound
     ? `Continuă runda<small>${normalRound.done.size} din ${normalRound.base} gata</small>`
     : `Începe o rundă<small>${Math.min(roundSize, activeWords().length)} cuvinte</small>`;
   document.getElementById('mistakesCount').textContent = document.getElementById('wrongCount').textContent = wrong;
   document.getElementById('mistakesBtn').disabled = !wrong;
-  document.getElementById('streakCount').textContent = currentStreak.count;
+  document.getElementById('streakCount').textContent = streakNow();
+  document.getElementById('streakHint').hidden = !streakNow() || currentStreak.lastDate === localDateStr(new Date());
   document.getElementById('practicedCount').textContent = getPracticedWords().length;
   document.getElementById('myWordsCount').textContent = myWords.length;
   document.getElementById('myWordsHint').textContent = myWords.length ? 'Apasă ca să le exersezi' : 'Caută un cuvânt care lipsește, ca să-l adaugi';
   if(currentTab === 'progres') renderProgress();
 }
+
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && !homeScreen.hidden) refreshHome(); }); // ziua s-a putut schimba
 
 /* ---------- jurnalul zilnic (cate raspunsuri pe zi) ---------- */
 let dayLog = {};
@@ -2946,7 +3062,7 @@ function renderProgress(){
   renderLevelProgress();
   const map = allWordsById(), ids = Object.keys(wordStats).filter(id => map[id] && wordStats[id].attempts);
   const known = ids.filter(id => wordStats[id].streak >= 3 && !wordStats[id].mistakeFlag).length;
-  document.getElementById('progressNums').innerHTML = [[currentStreak.count, 'zile la rând'], [ids.length, 'cuvinte exersate'], [known, 'bine știute']]
+  document.getElementById('progressNums').innerHTML = [[streakNow(), 'zile la rând'], [ids.length, 'cuvinte exersate'], [known, 'bine știute']]
     .map(([n, t]) => `<div><b>${n}</b>${t}</div>`).join('');
   const now = new Date();
   const days = Array.from({length:7}, (_, i)=>{ const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + i); return [['Du','Lu','Ma','Mi','Jo','Vi','Sâ'][d.getDay()], dayLog[localDateStr(d)] || 0]; });
@@ -3579,10 +3695,45 @@ document.querySelectorAll('.preset-chip').forEach(chip=>{
 });
 
 const customChip = document.getElementById('customChip');
+let customName = '';
+function cleanCustomList(o){
+  if(!isPlainObject(o)) return null;
+  const words = cleanMyWords(o.words);
+  if(!words) return null;
+  return { name: String(o.name || '').slice(0, 200), active: o.active === true && words.length > 0, words: words.map(w => ({ ...w, level:'Custom' })) };
+}
+const mergeCustomList = (l, i)=> l && l.words.length ? l : i; // lista de pe dispozitiv ramane; altfel, cea din backup
+function saveCustomList(){
+  try{
+    if(!customWords.length) localStorage.removeItem('karteikarten_customList');
+    else localStorage.setItem('karteikarten_customList', JSON.stringify({ name: customName, active: customActive, words: customWords.map(({id, de, ro, artikel}) => ({id, de, ro, artikel})) }));
+    return true;
+  }catch(e){ return false; }
+}
+function loadCustomList(){
+  const o = readStored('karteikarten_customList', cleanCustomList, null);
+  customWords = o ? o.words : []; customName = o ? o.name : ''; customActive = !!o && o.active;
+  showCustomList();
+}
+function showCustomList(){
+  customChip.style.opacity = customWords.length ? '1' : '0.4';
+  customChip.textContent = `Lista mea (${customWords.length})`;
+  customChip.classList.toggle('active', customActive);
+  document.getElementById('removeListBtn').hidden = !customWords.length;
+  const status = document.getElementById('uploadStatus');
+  status.textContent = customWords.length ? `Lista ta: ${customName || 'fără nume'}, ${customWords.length} cuvinte.` : ''; status.className = 'upload-status';
+}
+document.getElementById('removeListBtn').addEventListener('click', ()=>{
+  if(!confirm('Scoți lista din aplicație? Fișierul tău și progresul la aceste cuvinte rămân.')) return;
+  customWords = []; customActive = false; customName = '';
+  saveCustomList(); showCustomList();
+  if(!selectedLevels.size) setLevels(['A1']); else resetRound();
+});
 customChip.addEventListener('click', ()=>{
   if(customWords.length === 0) return;
+  if(customActive && !selectedLevels.size) return; // ramane macar o sursa de cuvinte
   customActive = !customActive;
-  customChip.classList.toggle('active', customActive);
+  saveCustomList(); showCustomList();
   resetRound();
 });
 
@@ -3602,6 +3753,13 @@ document.querySelectorAll('.mode-chip').forEach(chip=>{
     document.querySelectorAll('.mode-chip').forEach(c => c.classList.remove('active'));
     chip.classList.add('active');
     practiceMode = chip.dataset.mode;
+    resetRound();
+  });
+});
+document.querySelectorAll('.new-chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    newPerDay = +chip.dataset.new;
+    document.querySelectorAll('.new-chip').forEach(c => c.classList.toggle('active', c === chip));
     resetRound();
   });
 });
@@ -3711,13 +3869,10 @@ function handleFile(e){
   const name = file.name.toLowerCase();
 
   const finish = (words) => {
-    customWords = words;
-    customActive = true;
-    customChip.style.opacity = '1';
-    customChip.textContent = `Lista mea (${words.length})`;
-    customChip.classList.add('active');
-    status.textContent = `✓ ${words.length} cuvinte încărcate din "${file.name}".`;
-    status.className = 'upload-status ok';
+    customWords = words; customActive = true; customName = file.name.slice(0, 200);
+    const saved = saveCustomList(); showCustomList();
+    status.textContent = `✓ ${words.length} cuvinte încărcate din "${file.name}".` + (saved ? '' : ' Lista e prea mare ca să rămână salvată: va trebui încărcată din nou după repornire.');
+    status.className = saved ? 'upload-status ok' : 'upload-status err';
     resetRound();
   };
   const fail = (err) => { status.textContent = `Eroare: ${err.message}`; status.className = 'upload-status err'; };
@@ -3793,11 +3948,11 @@ document.getElementById('exportMyWordsBtn').addEventListener('click', ()=>{
 });
 
 /* ---------- backup complet (statistici + preferinte + greseli + streak), ca fisier .json ---------- */
-const BACKUP_KEYS = ['karteikarten_wordStats', 'karteikarten_prefs', 'karteikarten_mistakeIds', 'karteikarten_streak', 'karteikarten_voiceURI', 'karteikarten_myWords', 'karteikarten_artStats', 'karteikarten_days'];
+const BACKUP_KEYS = ['karteikarten_wordStats', 'karteikarten_prefs', 'karteikarten_mistakeIds', 'karteikarten_streak', 'karteikarten_voiceURI', 'karteikarten_myWords', 'karteikarten_artStats', 'karteikarten_days', 'karteikarten_customList'];
 // chei care reprezinta PROGRES real, de combinat intre dispozitive (nu doar suprascris) -
 // prefs/voiceURI raman EXCLUSE intentionat: sunt preferinte locale ale dispozitivului
 // (ce nivel ai selectat acum, ce voce foloseste telefonul asta), nu are sens sa le "combini"
-const BACKUP_MERGE_KEYS = ['karteikarten_wordStats', 'karteikarten_mistakeIds', 'karteikarten_streak', 'karteikarten_myWords', 'karteikarten_artStats', 'karteikarten_days'];
+const BACKUP_MERGE_KEYS = ['karteikarten_wordStats', 'karteikarten_mistakeIds', 'karteikarten_streak', 'karteikarten_myWords', 'karteikarten_artStats', 'karteikarten_days', 'karteikarten_customList'];
 // Maximul, nu suma: istoricul comun celor doua dispozitive s-ar numara de doua ori, iar acelasi
 // backup importat repetat ar umfla statisticile (10 -> 20 -> 30 de incercari)
 function mergeWordStats(local, imported){
@@ -3940,7 +4095,8 @@ document.getElementById('backupFileInput').addEventListener('change', (e)=>{
         karteikarten_mistakeIds: [cleanMistakeIds, [], mergeMistakeIds],
         karteikarten_streak:     [cleanStreak, null, mergeStreak],
         karteikarten_artStats:   [cleanArtStats, {}, mergeArtStats],
-        karteikarten_days:       [cleanDayLog, {}, mergeDayLog]
+        karteikarten_days:       [cleanDayLog, {}, mergeDayLog],
+        karteikarten_customList: [cleanCustomList, null, mergeCustomList]
       };
       const failed = [];
       BACKUP_MERGE_KEYS.forEach(key=>{ // o parte corupta nu opreste restul, dar este raportata
@@ -4399,7 +4555,12 @@ function updateStreak(){
   }
   return streak;
 }
-// aplicatia lasata deschisa peste noapte: ziua noua se numara la primul raspuns
+// seria afisata: 0 daca ultima zi exersata e mai veche de ieri
+function streakNow(){
+  const now = new Date(), last = currentStreak.lastDate;
+  return last && last >= localDateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)) ? currentStreak.count : 0;
+}
+// ziua se numara la primul raspuns
 function refreshStreak(){
   if(currentStreak.lastDate === localDateStr(new Date())) return;
   currentStreak = updateStreak();
@@ -6819,7 +6980,7 @@ document.addEventListener('keydown', (e)=>{
 });
 if(history.state && history.state.kkNav) history.replaceState(null, ''); // pagina reincarcata cu un panou deschis
 // filtrele sunt <span>: le facem butoane reale pentru tastatura si cititorul de ecran
-const CHIP_SELECTOR = '.level-chip, .preset-chip, .direction-chip, .mode-chip, .theme-chip, .voice-lang-chip, .word-list-sort, .word-list-level, .pm-hidden-lang, .pm-source, .ai-hist-sort, .ai-mode-chip, .ai-simplify-level, .ai-voice-lang-chip, .ai-ex-level, .ai-ex-lang, .ai-desc-level, #customChip';
+const CHIP_SELECTOR = '.level-chip, .preset-chip, .direction-chip, .mode-chip, .new-chip, .theme-chip, .voice-lang-chip, .word-list-sort, .word-list-level, .pm-hidden-lang, .pm-source, .ai-hist-sort, .ai-mode-chip, .ai-simplify-level, .ai-voice-lang-chip, .ai-ex-level, .ai-ex-lang, .ai-desc-level, #customChip';
 const syncChip = c => { if(!c.classList.contains('preset-chip')) c.setAttribute('aria-pressed', c.classList.contains('active')); };
 document.querySelectorAll(CHIP_SELECTOR).forEach(c => { c.setAttribute('role', 'button'); c.tabIndex = 0; syncChip(c); });
 NAV_SHEETS.forEach(el => { el.inert = !el.classList.contains('show'); });
@@ -6841,9 +7002,10 @@ new MutationObserver(list => list.forEach(({target})=>{
   loadSpeechRate();
   loadTtsVolume();
   loadVpRole();
+  loadCustomList();
   loadPreferences();
   migrateWordIds();
-  currentStreak = updateStreak();
+  currentStreak = readStored('karteikarten_streak', cleanStreak, {count:0, lastDate:null}); // creste la primul raspuns, nu la deschidere
   updateMyWordsChipLabel();
   initFreqBands();
   refreshAiHubButtons();
