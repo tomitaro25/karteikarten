@@ -444,7 +444,8 @@ Aplicația nu are server propriu. Progresul, listele și preferințele rămân �
 Pleacă date de pe dispozitiv doar când folosești:
 - **funcțiile AI cu Claude:** textul sau imaginea ajunge la Anthropic, cu cheia ta API. Cheia e salvată necriptat în browser; folosește una dedicată, cu limită de cheltuială;
 - **dictarea:** în Chrome, vocea e transcrisă de regulă pe serverele Google; în Safari, de Apple;
-- **rostirea cu o voce online:** textul rostit ajunge la furnizorul vocii.
+- **rostirea cu o voce online:** textul rostit ajunge la furnizorul vocii;
+- **linkul dict.cc:** cuvântul căutat ajunge la dict.cc.
 
 Nu introduce numele sau datele medicale ale pacienților.
 
