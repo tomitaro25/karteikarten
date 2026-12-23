@@ -4,6 +4,21 @@ Aplicație de exersat vocabular german-român, sub formă de PWA (Progressive We
 
 ## Actualizări recente
 
+**v147 — refresh: aspect nou, patru file, trei exerciții noi**
+
+- **Aspect nou („Fișă modernă”)** pe toate ecranele, cu temă deschisă și întunecată: fișa e singurul element ridicat, fără contururi negre, steag, linii de caiet sau emoji pe post de iconițe. Font nou pentru interfață, Figtree; cuvintele rămân în Literata.
+- **Patru file:** Azi, Cuvinte, Vorbește, Progres (coloană în stânga pe ecrane late). Exercițiul are ecranul lui. Setările și Ajutorul sunt mult mai scurte.
+- **Un singur buton „Aa”** deschide panoul de mărire (85–170%). Înlocuiește grupul A−/A+ din fiecare antet, stabilit în v139–v145.
+- **Greșelile revin în aceeași rundă**, după 3–5 întrebări, de cel mult două ori. Contează doar primul răspuns. La final: scorul rundei, cuvintele greșite cu sunet, „Repetă greșelile”.
+- **Antrenor der/die/das:** 3.930 de substantive, cu regula scurtă când există una (terminație sau cuvânt compus). Istoric separat de cel al sensului.
+- **Numere, ore și date după auz:** numere, tensiune, ore în vorbire („halb acht” = 7:30), date. Fără voce germană pe dispozitiv, arată textul.
+- **Continuă runda** de unde ai rămas, cât timp aplicația e deschisă. Verbele, antonimele, perechile și greșelile sunt exerciții separate, nu mai schimbă nivelurile alese.
+- **Progres:** răspunsurile din ultimele 7 zile (se numără de la această versiune), cuvinte bine știute, bare pe niveluri.
+- **Date:** cheile și ID-urile existente nu se schimbă. Două chei noi, `karteikarten_artStats` și `karteikarten_days`, intră în backup; backup-urile vechi se importă ca înainte.
+- **Tastatură:** 1–4 aleg răspunsul, Enter continuă, Esc închide. Butonul Înapoi închide exercițiul, apoi revine la Azi.
+- Fonturile IBM Plex Mono și Special Elite au fost scoase.
+- Testat în Chromium la 360–1366 px, ambele teme, mărire 170%, cu voce și microfon simulate. Neverificat pe telefoane reale.
+
 **v146 — audit complet: progres în siguranță, offline, securitate, erori AI pe înțeles**
 
 Audit din decembrie 2026, pe tot proiectul, cu șase roluri independente (UX/UI, dezvoltare, arhitectură, securitate, produs, plan de proiect). Aici sunt reparațiile fără efect asupra aspectului; refresh-ul vizual și funcțiile noi urmează separat.
@@ -382,35 +397,21 @@ Audit din decembrie 2026, pe tot proiectul, cu șase roluri independente (UX/UI,
 ## Ce conține
 
 - `index.html` — aplicația
-- `vocab-data.js` — baza de vocabular (A1/A2/B1/B2 + Suplimentar, ~6570 cuvinte)
+- `vocab-data.js` — baza de vocabular (7.058 de intrări: A1–B2, Suplimentar, Îngrijire)
 - `manifest.json` — configurare PWA (nume, iconițe, mod de afișare)
 - `sw.js` — service worker (funcționare offline)
 - `icon-192.png`, `icon-512.png` — iconițele aplicației
+- `fonts/` — Literata și Figtree, cu licențele
 
 ## Funcționalități
 
-- Traducere germană ⇄ română, grilă cu 4 variante de răspuns, cu distractori din aceeași categorie gramaticală (substantiv/verb/expresie/cuvânt funcțional)
-- Niveluri selectabile A1–B2 + Suplimentar + **Îngrijire** (vocabular de specialitate pentru asistenți medicali/îngrijitori în azile de bătrâni), combinabile între ele
-- Selector de direcție: DE→RO, RO→DE, sau ambele amestecat
-- Mod de exersare "inteligent" (repetiție spațiată bazată pe istoricul de răspunsuri) sau complet aleator
-- Pronunție audio a cuvintelor germane (Web Speech API), cu alegere de voce
-- Link direct către dict.cc pentru fiecare cuvânt german, ca sursă suplimentară
-- Buton "Sari peste" pentru a trece la următorul cuvânt fără să conteze ca greșeală
-- Încărcare de liste proprii de vocabular (CSV, TSV sau XLSX)
-- Export al listei curente și al statisticilor, ca fișiere CSV
-- Preferințele (niveluri, direcție, mod) și statisticile se salvează local, în browser, per dispozitiv
-- **Presetări rapide** (Începător / Conversație / Avansat / La job) — setează nivelurile dintr-un tap
-- **Progres pe niveluri** — procent de cuvinte exersate și rată de răspunsuri corecte, per nivel
-- **Mod „Doar greșeli"** — revizuiește exclusiv cuvintele la care ai greșit recent, cu contor dinamic
-- **Serie de zile (streak)** — afișată în linia de rezumat, calculată din activitatea zilnică
-- **Căutare vocală** (🎤, unde browserul o suportă) — rostești un cuvânt în română sau germană, aplicația îl caută în listă și afișează + pronunță rezultatul; tolerantă la lipsa diacriticelor și la articolele germane rostite din reflex
-- **Adaugă cuvinte care lipsesc din listă** — dacă o căutare scrisă nu găsește nimic, poți verifica traducerea pe dict.cc și adăuga cuvântul manual, cu ajutor de lipire din clipboard; rămâne salvat permanent, ca nivel separat ("Cuvintele mele"), exportabil CSV
-- **Antonime & Sinonime** — nivel nou, exclusiv în germană (213 perechi, 426 de întrebări, generate automat în ambele sensuri): vezi un cuvânt, alegi opusul sau apropiatul ca sens, din 4 variante tot germane, cu ascultare și dict.cc disponibile pe fiecare după ce răspunzi
-- **Conjugare verbe** — nivel extins (137 verbe germane comune, incluzând 41 verbe separabile, cu prefix marcat vizual — punct median în infinitiv, prefix colorat în răspunsuri, etichetă pe card): vezi infinitivul, alegi forma corectă la Präsens, Perfekt, Plusquamperfekt, Futur I, sau Konjunktiv II, pentru persoana cerută (4110 de întrebări); distractorii sunt mereu alte forme ale aceluiași verb
-- **🤖 AI (Claude) — traducere liberă, experimental** — funcție opțională, separată de restul aplicației: folosește propria ta cheie API de la Anthropic pentru a traduce orice text (nu doar cele ~7000 de cuvinte din listă), dictat sau scris, cu detectare automată română/germană și traducere naturală (nu cuvânt-cu-cuvânt); acceptă și imagini cu text (poze, screenshot-uri); text lung se aliniază automat propoziție-cu-propoziție; rezultatul se descarcă ca `.txt` sau `.pdf` (prin funcția de printare a telefonului). Cheia rămâne salvată doar pe dispozitiv, costul folosirii se plătește direct către Anthropic — detalii complete și pașii de obținere a cheii, în tab-ul de Ajutor din aplicație.
-- **Backup complet** — exportă/restaurează tot progresul (statistici, preferințe, greșeli, streak) ca fișier `.json`
-- **Prompt de instalare** — banner automat pe Android/Chrome (instalare cu un tap) și instrucțiuni clare pe iOS Safari (unde Apple nu permite instalare programatică)
-- Panou de setări organizat pe secțiuni pliabile (Vocabular / Exersare / Date & fișiere / Voce)
+- **Runda de 15 cuvinte:** germană ⇄ română, 4 variante din aceeași categorie gramaticală, pronunție și link dict.cc. Greșelile revin în aceeași rundă.
+- **Niveluri** A1–B2, Suplimentar, Îngrijire, cuvintele tale și liste CSV/TSV/XLSX, combinabile. Direcție la alegere, ordine „inteligentă” sau la întâmplare.
+- **Exerciții separate:** der/die/das, numere-ore-date după auz, conjugare (137 de verbe, 4.110 întrebări), antonime și sinonime (426 de întrebări), perechi, greșeli de reluat.
+- **Cuvinte:** căutare scrisă și vocală, tolerantă la diacritice; adaugi cuvintele care lipsesc; liste cu cele exersate și greșite.
+- **Vorbește (opțional, cu cheia ta Claude):** conversație tradusă, traducere, corectură, simplificare, texte din cuvintele tale, descriere de poze, partener de conversație.
+- **Progres:** serie de zile, răspunsuri pe zi, progres pe niveluri, backup `.json` și export CSV.
+- Instalabilă, funcționează offline, temă deschisă și întunecată, text reglabil între 85% și 170%.
 
 ## Instalare pe telefon
 

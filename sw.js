@@ -1,6 +1,6 @@
 // prefixul conteaza: pe tomitaro25.github.io stau si alte aplicatii, cu cache-urile lor
 const CACHE_PREFIX = 'karteikarten-';
-const CACHE_NAME = CACHE_PREFIX + 'v146'; // aceeasi versiune ca APP_VERSION din index.html
+const CACHE_NAME = CACHE_PREFIX + 'v147'; // aceeasi versiune ca APP_VERSION din index.html
 // cache:'reload' = direct de pe server; altfel instalarea putea lua fisierele vechi din cache-ul HTTP
 const fresh = (f) => new Request(f, { cache: 'reload' });
 const APP_SHELL = [
@@ -23,12 +23,8 @@ const FONT_FILES = [
   './fonts/literata-latin-ext-opsz-normal.woff2',
   './fonts/literata-latin-opsz-italic.woff2',
   './fonts/literata-latin-ext-opsz-italic.woff2',
-  './fonts/ibm-plex-mono-latin-400-normal.woff2',
-  './fonts/ibm-plex-mono-latin-ext-400-normal.woff2',
-  './fonts/ibm-plex-mono-latin-600-normal.woff2',
-  './fonts/ibm-plex-mono-latin-ext-600-normal.woff2',
-  './fonts/special-elite-latin-400-normal.woff2',
-  './fonts/special-elite-latin-ext-400-normal.woff2'
+  './fonts/figtree-latin-wght-normal.woff2',
+  './fonts/figtree-latin-ext-wght-normal.woff2'
 ];
 
 self.addEventListener('install', (event) => {
