@@ -2,6 +2,7 @@
   "name": "Karteikarten — Deutsch ⇄ Română",
   "short_name": "Karteikarten",
   "description": "Flashcards pentru vocabular german-român, niveluri A1-B2, cu liste proprii încărcabile.",
+  "id": "/karteikarten/index.html",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

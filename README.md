@@ -4,6 +4,24 @@ Aplicație de exersat vocabular german-român, sub formă de PWA (Progressive We
 
 ## Actualizări recente
 
+**v146 — audit complet: progres în siguranță, offline, securitate, erori AI pe înțeles**
+
+Audit din decembrie 2026, pe tot proiectul, cu șase roluri independente (UX/UI, dezvoltare, arhitectură, securitate, produs, plan de proiect). Aici sunt reparațiile fără efect asupra aspectului; refresh-ul vizual și funcțiile noi urmează separat.
+
+- **Niveluri blocate:** cu A2, B1, B2 sau Îngrijire selectate, cuvintele noi apar acum din prima rundă. Înainte, benzile de frecvență numărau și nivelurile neselectate și aceleași câteva zeci de cuvinte se repetau.
+- **„Doar greșeli”** merge și cu 0–3 greșeli și include verbele și antonimele.
+- **Progresul:** dacă memoria e plină, apare un avertisment. Datele corupte se păstrează separat, nu se suprascriu. Două file deschise nu-și mai șterg una alteia progresul. Seria de zile folosește data locală, nu UTC.
+- **Backup:** la combinare se ia maximul, nu suma, deci același fișier importat de două ori nu mai umflă cifrele. Greșelile rezolvate nu reapar.
+- **Import CSV:** separator `;`, `,` sau tab, codare Windows și UTF-16, progres separat pentru fiecare listă.
+- **Offline** de pe orice adresă a aplicației, inclusiv scurtătura „Conversație”. La actualizare nu se mai amestecă fișiere vechi cu noi și nu se mai șterg cache-urile celorlalte aplicații de pe același domeniu.
+- **Securitate:** textele din fișiere importate și din căutare nu mai pot rula cod (puteau citi cheia API). Exportul CSV nu mai poate conține formule.
+- **AI:** erori în română, o reîncercare automată când serviciul e aglomerat, limită de 90 de secunde, o singură cerere la apăsare dublă, răspunsuri tăiate semnalate, poze micșorate înainte de trimitere.
+- **Conversație și Exersează vorbitul:** textul auzit nu se mai pierde la blocarea ecranului sau la întrerupere; după o eroare de microfon îl repornești dintr-o atingere; telefonul tace după ce închizi panoul.
+- **Navigare:** butonul Înapoi al telefonului și Esc închid panoul deschis, nu aplicația. O rundă întreagă merge de la tastatură. Variantele nu se mai mută după răspuns.
+- **Vocabular:** 23 de verbe reflexive au primit „sich” (același ID, același progres), 2 dubluri eliminate cu progresul mutat, „Zulage” = spor salarial. Total: 7.058 de intrări.
+- **Rămas deschis:** lista proprie dispare la repornire; seria crește la simpla deschidere; biblioteca Excel 0.18.5 are nevoie de actualizare (minimum 0.20.2); 179 de ID-uri vechi neasociate; licența listei Goethe de verificat.
+- Testat în Chromium, cu microfon, rostire și AI simulate. Neverificat pe telefoane reale.
+
 **v145 — 💬 Conversație: un singur buton mare care comută sensul (versiune de test)**
 - **Microfonul pe română pornește singur** când intri în modul. Vorbești sau scrii; textul apare pe ecran pe măsură ce vorbești.
 - **Butonul mare comută sensul:** pe partea română (roșu-violet) „🔊 Spune în germană” oprește microfonul RO, traduce, rostește în germană și, la final, pornește singur microfonul pe germană. Pe partea germană (albastru) „✓ A terminat” oprește microfonul DE, afișează traducerea și repornește imediat microfonul RO, fără să aștepte traducerea. Fără text românesc, butonul arată „👂 Ascultă germana” și trece direct pe ascultare (pentru când vorbește el primul).
@@ -421,7 +439,14 @@ Vocabularul de nivel B1/B2 provine parțial dintr-un corpus de subtitrări de fi
 
 ## Confidențialitate
 
-Aplicația nu colectează, nu transmite și nu stochează nicio dată pe niciun server. Tot ce ține de progres (statistici, preferințe) rămâne local, în browser-ul dispozitivului tău. Singurele conexiuni externe sunt: Google Fonts (fonturi), dict.cc (doar dacă apeși linkul respectiv) și motorul de sinteză vocală al telefonului. **Excepție:** funcția de căutare vocală (🎤) trimite sunetul către serverele browserului (ex. Google, pentru Chrome) ca să fie transformat în text — o limitare a tehnologiei din browser, nu ceva controlat de noi. Nu apare deloc pe iOS/Safari (Apple nu oferă acest API acolo).
+Aplicația nu are server propriu. Progresul, listele și preferințele rămân în browserul tău. Fonturile și biblioteca Excel sunt găzduite împreună cu aplicația.
+
+Pleacă date de pe dispozitiv doar când folosești:
+- **funcțiile AI cu Claude:** textul sau imaginea ajunge la Anthropic, cu cheia ta API. Cheia e salvată necriptat în browser; folosește una dedicată, cu limită de cheltuială;
+- **dictarea:** în Chrome, vocea e transcrisă de regulă pe serverele Google; în Safari, de Apple;
+- **rostirea cu o voce online:** textul rostit ajunge la furnizorul vocii.
+
+Nu introduce numele sau datele medicale ale pacienților.
 
 ## Licență
 

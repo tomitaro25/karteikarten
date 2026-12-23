@@ -11,7 +11,7 @@
     }
   }catch(e){}
 </script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -76,7 +76,7 @@
      "inversate"), calculat sa treaca pragul WCAG de 4.5:1 pe noul fundal, pastrand nuanta -
      inversarea directa ar fi produs culori confuze (rosul ar deveni cyan, roz-ul ar deveni
      verde si s-ar confunda cu sensul de "corect") */
-  [data-theme="dark"]{
+  html[data-theme="dark"]{ /* html[...]: butonul de temă are și el data-theme="dark" */
     --paper:#1c1a17; --paper-dark:#262320; --ink:#e8e3d8; --ink-soft:#a39d8f;
     --red:#de8a81; --green:#63b07c; --gold:#c99a2e; --line:#4a453d; --card-bg:#242018;
     --der:#6fa4d1; --die:#d889a9; --das:#63b07c; --pasted:#647dda; --ink-pressed:#d4cec0;
@@ -219,7 +219,7 @@
     overflow-y:auto; -webkit-overflow-scrolling:touch;
   }
   .card::before{
-    content:""; position:absolute; top:0; left:20px; width:32px; height:18px;
+    content:""; position:absolute; top:3px; left:20px; width:32px; height:18px;
     background: linear-gradient(to bottom,
       var(--flag-black) 0%, var(--flag-black) 33.333%,
       var(--flag-red) 33.333%, var(--flag-red) 66.666%,
@@ -291,6 +291,10 @@
     box-shadow:0 1px 2px rgba(0,0,0,0.06), 0 2px 5px rgba(0,0,0,0.05);
   }
   .opt > span:not(.letter){ min-width:0; }
+  .opt > span[lang="de"]{ hyphens:auto; overflow-wrap:break-word; word-break:normal; }
+  /* locul iconitelor e rezervat de la inceput, ca variantele sa nu sara dupa raspuns */
+  .opt-icons{ display:flex; flex-shrink:0; margin-left:auto; visibility:hidden; }
+  .opt-icons.show{ visibility:visible; }
   .opt .letter{ font-family:var(--font-ui); font-weight:600; color:var(--ink-soft); flex-shrink:0; }
   .opt:active:not(:disabled){ background:var(--paper-dark); transform:scale(0.98); }
   .opt:disabled{ cursor:default; }
@@ -330,9 +334,9 @@
   .next-btn{
     width:100%; font-family:var(--font-ui); font-size:0.9rem; letter-spacing:1px;
     background:var(--ink); color:var(--paper); border:none; border-radius:10px; padding:15px 18px;
-    min-height:52px; opacity:0; pointer-events:none; transition:opacity 0.15s ease;
+    min-height:52px; opacity:0; visibility:hidden; pointer-events:none; transition:opacity 0.15s ease;
   }
-  .next-btn.show{ opacity:1; pointer-events:auto; }
+  .next-btn.show{ opacity:1; visibility:visible; pointer-events:auto; }
   .next-btn:active{ background:var(--ink-pressed); }
 
   .end-screen{ text-align:center; margin:auto; padding:10px; }
@@ -362,12 +366,11 @@
     position:fixed; left:0; right:0; bottom:0; z-index:51;
     max-width:760px; margin:0 auto; /* pe ecrane largi, panoul ramane centrat, nu se-ntinde pe tot latul */
     background:var(--paper); border-radius:20px 20px 0 0;
-    box-shadow:0 -8px 30px rgba(0,0,0,0.25);
     padding:10px 18px calc(20px + var(--safe-bottom));
     max-height:78vh; overflow-y:auto;
     transform:translateY(100%); transition:transform 0.25s cubic-bezier(.32,.72,0,1);
   }
-  .sheet.show{ transform:translateY(0); }
+  .sheet.show{ transform:translateY(0); box-shadow:0 -8px 30px rgba(0,0,0,0.25); } /* umbra doar cand e deschis: altfel panourile inchise innegreau baza ecranului */
   .sheet-handle{ width:36px; height:4px; background:var(--line); border-radius:2px; margin:6px auto 14px; }
   .sheet-title{ font-family:var(--font-display); font-size:1rem; margin-bottom:14px; }
 
@@ -517,6 +520,15 @@
     border:none; border-radius:10px; padding:14px; min-height:50px; margin-top:6px;
   }
   #aiPrintArea{ display:none; }
+  h1.brand-title{ margin:0; font-weight:inherit; font-family:inherit; }
+  :focus-visible{ outline:3px solid var(--der); outline-offset:2px; }
+  #card:focus{ outline:none; }
+  html[data-theme="dark"] body{ background:var(--paper); }
+  /* iPhone mareste singur pagina la campurile cu text sub 16px */
+  @supports (-webkit-touch-callout:none){ input, textarea, select{ font-size:max(16px, 1em) !important; } }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
+  }
   @media (max-width: 420px){
     .zoom-percent{ display:none; }
     .zoom-reset-btn{ display:none; }
@@ -570,11 +582,11 @@
 <div class="flag-banner"></div>
 <div class="topbar">
   <div class="brand">
-    <span class="brand-title">Karteikarten</span>
+    <h1 class="brand-title">Karteikarten</h1>
     <div class="chip-row" id="modeRadioRow" style="gap:4px; margin-top:2px;">
-      <span class="chip mode-radio active" data-mode="vocab" style="padding:3px 8px; min-height:24px; font-size:0.9rem;">📖</span>
-      <span class="chip mode-radio" data-mode="verbe" style="padding:3px 8px; min-height:24px; font-size:0.9rem;">⚡</span>
-      <span class="chip mode-radio" data-mode="antsin" style="padding:3px 8px; min-height:24px; font-size:0.9rem;">🔄↔️</span>
+      <span class="chip mode-radio active" data-mode="vocab" aria-label="Vocabular" title="Vocabular" style="padding:3px 8px; min-height:24px; font-size:0.9rem;">📖</span>
+      <span class="chip mode-radio" data-mode="verbe" aria-label="Verbe" title="Verbe" style="padding:3px 8px; min-height:24px; font-size:0.9rem;">⚡</span>
+      <span class="chip mode-radio" data-mode="antsin" aria-label="Antonime și sinonime" title="Antonime și sinonime" style="padding:3px 8px; min-height:24px; font-size:0.9rem;">🔄↔️</span>
     </div>
   </div>
   <div class="top-right">
@@ -618,9 +630,15 @@
   <button class="install-banner-close" id="backupReminderClose" aria-label="Amână">✕</button>
 </div>
 
-<div class="main">
-  <div class="card" id="card"></div>
+<div class="install-banner" id="storageWarnBanner" role="alert" style="display:none;">
+  <span id="storageWarnText"></span>
+  <button class="install-banner-btn" id="storageWarnBtn">Salvează backup</button>
+  <button class="install-banner-close" id="storageWarnClose" aria-label="Închide">✕</button>
 </div>
+
+<main class="main">
+  <div class="card" id="card" tabindex="-1"></div>
+</main>
 
 <div class="bottombar">
   <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
@@ -713,7 +731,7 @@
       <p><b>Progres pe niveluri</b> — vezi ce procent din fiecare nivel ai exersat și cât de bine.</p>
       <p><b>Listă proprie</b> — poți încărca propriile cuvinte dintr-un fișier CSV/XLSX, cu formatul din template-ul descărcabil.</p>
       <p><b>Backup</b> — salvează tot progresul într-un fișier. La import, progresul (cuvinte exersate, stelute, cuvinte proprii) se <b>combină</b> cu ce ai deja pe acest dispozitiv, nu se suprascrie — util dacă exersezi și pe telefon și pe PC, nu pierzi nimic de pe niciunul din ele. Setările (nivel selectat, voce) rămân cele locale ale dispozitivului.</p>
-      <p>Toate datele (statistici, preferințe) rămân doar pe acest dispozitiv — nimic nu se trimite nicăieri.</p>
+      <p><b>Confidențialitate</b> — progresul și setările rămân pe acest dispozitiv; aplicația nu are server, conturi sau statistici de utilizare. Excepții, doar când le folosești: funcțiile Claude trimit textul, imaginea sau conversația la Anthropic, cu cheia ta; dictarea poate trimite sunetul la furnizorul browserului (Google, Apple); vocile marcate „rețea" pot trimite textul rostit furnizorului lor; dict.cc și Ko-fi se deschid abia la apăsare. Site-ul e găzduit de GitHub, care vede adresa IP. Ștergi tot din setările browserului, la datele site-ului.</p>
       <p><b>🤖 AI (Claude)</b> — funcție separată, cu propriul ajutor dedicat; apasă butonul 🤖 din bara de sus.</p>
       <p><b>☕ Susține proiectul</b> — aplicația e gratuită și rămâne așa; dacă vrei totuși să susții întreținerea și dezvoltarea ei în continuare, găsești un link discret la finalul acestui panou de Setări, sub semnătură.</p>
     </div>
@@ -722,7 +740,7 @@
       <p>Căutarea e în <b>Module</b> („Caută un cuvânt"). Butonul <b>„🎤 Apasă și vorbește"</b> de acolo (dacă apare — nu toate browserele îl suportă) te lasă să rostești un cuvânt, în română sau germană. Aplicația afișează pe ecran <b>și</b> pronunță rezultatul, dacă îl găsește în listă.</p>
       <p>Pentru germană, poți spune cuvântul cu sau fără articol (ex. „Tisch" sau „der Tisch") — articolul e recunoscut și eliminat automat înainte de căutare.</p>
       <p><b>Notă de confidențialitate:</b> spre deosebire de restul aplicației, recunoașterea vocală trimite sunetul către serverele browserului (ex. Google, pentru Chrome) ca să fie transformat în text — nu se întâmplă local, pe telefon. E o limitare a tehnologiei din browser, nu ceva controlat de noi.</p>
-      <p>Funcția nu apare deloc pe iPhone/iPad (Safari) — Apple nu oferă acest API în niciun browser de pe iOS, indiferent ce aplicație folosești. Căutarea scrisă rămâne disponibilă peste tot.</p>
+      <p>Pe iPhone/iPad poate să nu funcționeze; când funcționează, sunetul poate fi prelucrat de Apple. Căutarea scrisă rămâne disponibilă peste tot.</p>
     </div>
     <div class="sheet-section help-text">
       <div class="sheet-label">Adaugă cuvinte care lipsesc din listă</div>
@@ -865,6 +883,7 @@
   <div style="text-align:center; margin-top:8px; font-family:var(--font-ui); font-size:0.625rem; color:var(--ink-soft); line-height:1.5;">
     Aplicația e gratuită și rămâne așa. Dacă vrei totuși să susții întreținerea și dezvoltarea ei în continuare —
     <a href="https://ko-fi.com/tomitaro25" target="_blank" rel="noopener" style="color:var(--ink-soft); text-decoration:underline;">☕ o cafea pe Ko-fi</a>
+    <div id="appVersionLabel" style="margin-top:6px;"></div>
   </div>
   </div>
 </div>
@@ -1034,7 +1053,7 @@
       <p><b>📋 Cuvintele mele exersate</b> — în panoul „Module" (grila de pătrate din bara de sus): listă completă, cu toate cuvintele la care ai răspuns până acum: sortabilă după stelute, alfabetic, sau filtrată doar pe cele cu greșeală activă acum. Are și un câmp de căutare, care răspunde atât la cuvinte germane cât și românești. La selecția manuală de cuvinte (pentru „Cuvinte noi în context"), apare un buton flotant de validare, vizibil oricât ai derulat lista — nu mai trebuie să revii sus.</p>
       <p><b>🔗 Cuvinte în pereche</b> — în panoul „Module": 10 cuvinte, într-o coloană ascunse (buton doar cu 🔊, nu văzute), în cealaltă traducerile lor, amestecate. Apeși scurt un cuvânt ascuns ca să-l asculți, apoi alegi corespondentul din partea cealaltă — corect, se dezvăluie și rămâne marcat; greșit, butonul apăsat se-nroșește scurt, poți încerca din nou. Ții apăsat (nu doar apeși scurt) un cuvânt ascuns ca să vezi și textul lui, temporar, cât timp ții — dispare la eliberare, ca hint, fără să conteze drept "dezvăluit". Fără scor, fără limită de-ncercări. Cuvintele pe care nu le nimerești din prima reapar, cu prioritate, în rundele următoare — până le nimerești fără nicio greșeală, o singură dată. Alegi ce limbă e ascunsă (germană sau română), și dacă cuvintele vin din cele deja exersate (favorizează pe cele mai puțin consolidate, fără să afecteze stelutele) sau complet aleator. Nu influențează progresul/statisticile — e doar consolidare suplimentară.</p>
       <p><b>Rămâne strict pe teme de germană</b> — dacă scrii altceva decât text de tradus (o întrebare generală, o cerere nelegată), primești un răspuns scurt, în germană, care te redirecționează spre exercițiu.</p>
-      <p><b>Confidențialitate:</b> cheia ta rămâne salvată doar pe acest dispozitiv (nu trece niciodată prin noi) — costul folosirii se plătește direct către Anthropic, separat de acest proiect.</p>
+      <p><b>Confidențialitate:</b> textele, imaginile și conversațiile trimise aici ajung la Anthropic. Cheia ta rămâne salvată doar pe acest dispozitiv (nu trece niciodată prin noi) — costul folosirii se plătește direct către Anthropic, separat de acest proiect.</p>
     </div>
     <div class="sheet-section">
       <div class="sheet-label">Cheia ta API (începe cu „sk-ant-")</div>
@@ -1388,6 +1407,13 @@
 <script>
 
 /* Sursa completa e in vocab-data.js (VOCAB_DATA), incarcat separat pentru cache offline curat. */
+const APP_VERSION = 'v146'; // aceeasi versiune ca CACHE_NAME din sw.js
+if(typeof VOCAB_DATA === 'undefined'){
+  document.getElementById('card').innerHTML = '<div class="warning">Vocabularul nu s-a putut încărca. Verifică internetul și reîncarcă pagina; progresul tău e în siguranță.<br><br><button class="restart-btn" id="reloadAppBtn">Reîncarcă</button></div>';
+  document.getElementById('reloadAppBtn').addEventListener('click', () => location.reload());
+  throw new Error('vocab-data.js nu s-a incarcat');
+}
+document.getElementById('appVersionLabel').textContent = 'Versiunea ' + APP_VERSION;
 const BUILTIN = VOCAB_DATA.map(r => ({id:r[0], de:r[1], ro:r[2], artikel:r[3], level:r[4], category:r[5]||''}));
 
 let customWords = [];
@@ -1409,15 +1435,91 @@ let sessionTotal = 0;
 let roundNumber = 1;
 
 /* ---------- storage helpers ---------- */
-async function loadStats(){
+// Avertisment vizibil cand datele nu se pot salva sau citi (inainte, eroarea era inghitita)
+function showStorageWarning(text){
+  document.getElementById('storageWarnText').textContent = text;
+  document.getElementById('storageWarnBanner').style.display = 'flex';
+}
+document.getElementById('storageWarnClose').addEventListener('click', ()=>{ document.getElementById('storageWarnBanner').style.display = 'none'; });
+document.getElementById('storageWarnBtn').addEventListener('click', ()=> document.getElementById('backupExportBtn').click());
+function writeStored(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch(e){
+    showStorageWarning('Progresul nu s-a putut salva: spațiul de stocare e plin sau blocat. Salvează un backup acum.');
+    return false;
+  }
+}
+// Citire validata. Daca textul salvat e stricat, originalul se pastreaza intr-o copie, nu se suprascrie tacut.
+function readStored(key, clean, empty){
+  let raw = null;
+  try{ raw = localStorage.getItem(key); }catch(e){ return empty; }
+  if(raw === null) return empty;
   try{
-    const raw = localStorage.getItem('karteikarten_wordStats');
-    wordStats = raw ? JSON.parse(raw) : {};
-  }catch(e){ wordStats = {}; }
+    const v = clean(JSON.parse(raw));
+    if(v !== null) return v;
+  }catch(e){}
+  try{ if(localStorage.getItem(key + '_corupt') === null) localStorage.setItem(key + '_corupt', raw); }catch(e){}
+  showStorageWarning('O parte din datele salvate nu s-a putut citi. Originalul a fost păstrat separat; dacă ai un backup, importă-l din Setări → Date & fișiere.');
+  return empty;
 }
-async function saveStats(){
-  try{ localStorage.setItem('karteikarten_wordStats', JSON.stringify(wordStats)); }catch(e){}
+/* ---------- validarea datelor (salvate sau importate): fisierele importate nu sunt de incredere ---------- */
+const nonNegNum = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; };
+const isPlainObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const isSafeId = v => typeof v === 'string' && v.length > 0 && v.length <= 200 && v !== '__proto__';
+function cleanWordStats(obj){
+  if(!isPlainObject(obj)) return null;
+  const out = {};
+  Object.keys(obj).forEach(id=>{
+    const s = obj[id];
+    if(!isSafeId(id) || !isPlainObject(s)) return;
+    const c = {};
+    // campurile necunoscute (dintr-o versiune mai noua) se pastreaza, daca sunt valori simple
+    Object.keys(s).forEach(k=>{ if(k !== '__proto__' && ['number','boolean','string'].includes(typeof s[k])) c[k] = s[k]; });
+    c.attempts = nonNegNum(s.attempts); c.correct = Math.min(nonNegNum(s.correct), c.attempts);
+    c.streak = nonNegNum(s.streak); c.mistakeFlag = s.mistakeFlag === true;
+    if(s.lastSeenAt !== undefined) c.lastSeenAt = nonNegNum(s.lastSeenAt);
+    out[id] = c;
+  });
+  return out;
 }
+function cleanMistakeIds(arr){ return Array.isArray(arr) ? [...new Set(arr.filter(isSafeId))].slice(0, 200) : null; }
+function cleanMyWords(arr){
+  if(!Array.isArray(arr)) return null;
+  return arr.filter(w => isPlainObject(w) && isSafeId(w.id) && typeof w.de === 'string' && typeof w.ro === 'string' && w.de.trim() && w.ro.trim())
+    .map(w => ({ id:w.id, de:w.de.slice(0,300), ro:w.ro.slice(0,300), artikel:['der','die','das'].includes(w.artikel) ? w.artikel : '', level:'MYWORDS', category:'' }));
+}
+function cleanStreak(o){
+  if(!isPlainObject(o)) return null;
+  return { count: Math.floor(nonNegNum(o.count)), lastDate: /^\d{4}-\d{2}-\d{2}$/.test(o.lastDate) ? o.lastDate : null };
+}
+function cleanAiHistory(arr){
+  if(!Array.isArray(arr)) return null;
+  return arr.filter(e => isPlainObject(e) && Number.isFinite(e.id) && typeof e.originalText === 'string' && typeof e.translatedText === 'string')
+    .map(e => ({ ...e, exersare: typeof e.exersare === 'string' ? e.exersare : undefined }));
+}
+// ID-uri unificate intre versiuni: progresul de pe intrarea scoasa trece pe cea ramasa
+const MOVED_WORD_IDS = { 'EXT-2901':'A2-0476', 'EXT-2898':'EXT-0583' };
+function migrateWordIds(){
+  let changed = false;
+  Object.keys(MOVED_WORD_IDS).forEach(oldId=>{
+    const newId = MOVED_WORD_IDS[oldId];
+    if(wordStats[oldId]){
+      wordStats = mergeWordStats(wordStats, { [newId]: wordStats[oldId] });
+      delete wordStats[oldId]; changed = true;
+    }
+    const i = mistakeIds.indexOf(oldId);
+    if(i !== -1){ if(mistakeIds.includes(newId)) mistakeIds.splice(i, 1); else mistakeIds[i] = newId; changed = true; }
+  });
+  if(changed){ saveStats(); saveMistakes(); }
+}
+async function loadStats(){ wordStats = readStored('karteikarten_wordStats', cleanWordStats, {}); }
+async function saveStats(){ writeStored('karteikarten_wordStats', wordStats); }
+// aplicatia deschisa in doua ferestre: preluam ce a salvat cealalta, ca ultima sa nu o suprascrie
+window.addEventListener('storage', (e)=>{
+  if(e.key === 'karteikarten_wordStats') loadStats();
+  else if(e.key === 'karteikarten_mistakeIds'){ loadMistakes(); updateMistakesChipLabel(); }
+  else if(e.key === 'karteikarten_myWords'){ loadMyWords(); updateMyWordsChipLabel(); }
+});
 
 /* ---------- preferences persistence (niveluri, directie, mod, B2 scope/teme) ---------- */
 function savePreferences(){
@@ -1439,7 +1541,8 @@ function loadPreferences(){
     const prefs = JSON.parse(raw);
     if(Array.isArray(prefs.normalLevels) && prefs.normalLevels.length) lastNormalLevels = new Set(prefs.normalLevels);
     if(Array.isArray(prefs.levels) && prefs.levels.length){
-      selectedLevels = new Set(prefs.levels);
+      selectedLevels = new Set(prefs.levels.filter(l => LEVEL_LABELS.hasOwnProperty(l)));
+      if(!selectedLevels.size) selectedLevels = new Set(['A1']);
       document.querySelectorAll('.level-chip').forEach(chip=>{
         chip.classList.toggle('active', selectedLevels.has(chip.dataset.level));
       });
@@ -1462,7 +1565,7 @@ function loadPreferences(){
 
 const LEVEL_LABELS = {A1:'A1', A2:'A2', B1:'B1', B2:'B2', EXT:'Suplimentar', PFLEGE:'Îngrijire', PFLEGEAUX:'Îngrijire-auxiliar', MYWORDS:'Cuvintele mele', ANTSYN:'Antonime & Sinonime', VERBS:'Conjugare verbe'};
 const DIRECTION_LABELS = {mixed:'ambele direcții', 'de-ro':'DE→RO', 'ro-de':'RO→DE'};
-const MODE_LABELS = {smart:'inteligent', random:'aleator'};
+const MODE_LABELS = {smart:'inteligent', random:'aleator', mistakes:'doar greșeli'};
 const DIRECTION_AGNOSTIC_LEVELS = new Set(['ANTSYN', 'VERBS']);
 function updateSummaryLine(){
   const el = document.getElementById('summaryLine');
@@ -1472,7 +1575,7 @@ function updateSummaryLine(){
   // o aratam doar daca cel putin un nivel selectat chiar foloseste directie, si doar in afara modului "greseli" (pool mixt)
   const showDirection = practiceMode !== 'mistakes' &&
     Array.from(selectedLevels).some(l => !DIRECTION_AGNOSTIC_LEVELS.has(l));
-  const parts = [levelsTxt];
+  const parts = practiceMode === 'mistakes' ? [] : [levelsTxt]; // greselile vin din toate nivelurile
   if(showDirection) parts.push(DIRECTION_LABELS[selectedDirection] || selectedDirection);
   parts.push(MODE_LABELS[practiceMode] || practiceMode);
   let txt = parts.join(' · ');
@@ -1481,27 +1584,13 @@ function updateSummaryLine(){
   el.textContent = txt;
 }
 let mistakeIds = []; // cele mai recente greseli, cele mai noi primele, fara duplicate
-async function loadMistakes(){
-  try{
-    const raw = localStorage.getItem('karteikarten_mistakeIds');
-    mistakeIds = raw ? JSON.parse(raw) : [];
-  }catch(e){ mistakeIds = []; }
-}
-function saveMistakes(){
-  try{ localStorage.setItem('karteikarten_mistakeIds', JSON.stringify(mistakeIds)); }catch(e){}
-}
+async function loadMistakes(){ mistakeIds = readStored('karteikarten_mistakeIds', cleanMistakeIds, []); }
+function saveMistakes(){ writeStored('karteikarten_mistakeIds', mistakeIds); }
 
 /* ---------- "Cuvintele mele" - lista personala, construita manual, persistenta ---------- */
 let myWords = [];
-async function loadMyWords(){
-  try{
-    const raw = localStorage.getItem('karteikarten_myWords');
-    myWords = raw ? JSON.parse(raw) : [];
-  }catch(e){ myWords = []; }
-}
-function saveMyWords(){
-  try{ localStorage.setItem('karteikarten_myWords', JSON.stringify(myWords)); }catch(e){}
-}
+async function loadMyWords(){ myWords = readStored('karteikarten_myWords', cleanMyWords, []); }
+function saveMyWords(){ writeStored('karteikarten_myWords', myWords); }
 function updateMyWordsChipLabel(){
   const chip = document.getElementById('myWordsChip');
   if(chip) chip.textContent = `Cuvintele mele (${myWords.length})`;
@@ -1509,9 +1598,13 @@ function updateMyWordsChipLabel(){
 
 function updateMistakesChipLabel(){
   const chip = document.getElementById('mistakesModeChip');
-  if(chip) chip.textContent = `Doar greșeli (${mistakeIds.length})`;
+  if(chip) { // numaram doar cuvintele care mai exista in vocabular
+    const map = allWordsById();
+    chip.textContent = `Doar greșeli (${mistakeIds.filter(id => map[id]).length})`;
+  }
 }
 function recordAnswer(id, correct){
+  refreshStreak();
   noteEngagementAnswer(); // pentru bannerul de instalare: dupa o utilizare reala, nu la prima deschidere
   if(!wordStats[id]) wordStats[id] = {attempts:0, correct:0, streak:0, mistakeFlag:false};
   if(wordStats[id].streak === undefined) wordStats[id].streak = 0; // migrare date vechi, fara camp streak
@@ -1556,23 +1649,30 @@ function escapeHtml(s){
 }
 function formatSide(word, side){
   if(side === 'de'){
-    const artHtml = word.artikel ? `<span class="art art-${word.artikel}">${word.artikel}</span> ` : '';
+    const artHtml = word.artikel ? `<span class="art art-${escapeHtml(word.artikel)}">${escapeHtml(word.artikel)}</span> ` : '';
     return { value: word.de, html: artHtml + escapeHtml(word.de) };
   }
   return { value: word.ro, html: escapeHtml(word.ro) };
 }
+let builtinWordsById = null;
 function allWordsById(){
-  const map = {};
-  BUILTIN.forEach(w => map[w.id] = w);
+  if(!builtinWordsById){
+    builtinWordsById = {};
+    // si verbele + antonimele: altfel greselile lor nu ajung in „Doar greșeli”
+    BUILTIN.concat(ANTSYN_ENTRIES, VERB_ENTRIES).forEach(w => builtinWordsById[w.id] = w);
+  }
+  const map = Object.create(builtinWordsById);
   customWords.forEach(w => map[w.id] = w);
   myWords.forEach(w => map[w.id] = w);
   return map;
 }
 function csvEscape(v){
-  const s = String(v == null ? '' : v);
+  let s = String(v == null ? '' : v);
+  if(/^[=+@-]/.test(s)) s = "'" + s; // Excel ar rula valoarea ca formula; la reimport apostroful se scoate
   return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
 }
 function downloadBlob(content, filename, type){
+  if(/^text\/csv/.test(type || '')) content = '\ufeff' + content; // Excel recunoaste astfel diacriticele
   const blob = new Blob([content], {type});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1656,7 +1756,7 @@ function saveSpeechRate(rate){
 }
 function speakGerman(text, onEndCallback){
   try{
-    if(!('speechSynthesis' in window)) return;
+    if(!('speechSynthesis' in window)){ if(onEndCallback) setTimeout(onEndCallback, 0); return; }
     window.speechSynthesis.cancel(); // opreste orice rostire anterioara
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'de-DE';
@@ -1666,7 +1766,7 @@ function speakGerman(text, onEndCallback){
     if(chosen) utter.voice = chosen;
     if(onEndCallback){ utter.onend = onEndCallback; utter.onerror = onEndCallback; }
     window.speechSynthesis.speak(utter);
-  }catch(e){ /* TTS indisponibil pe acest dispozitiv - esuam silentios */ }
+  }catch(e){ if(onEndCallback) setTimeout(onEndCallback, 0); } // TTS indisponibil: cine asteapta sfarsitul rostirii continua
 }
 
 /* ---------- Sinteza vocala romana - separata de cea germana (voci diferite), cu propria
@@ -1839,35 +1939,92 @@ function fixRomanianArtifacts(text){
 }
 // Trimiterea comuna catre API. Plasa de siguranta: daca un model ar refuza vreodata parametrul
 // temperature, cererea se repeta automat fara el - deci temperatura nu poate strica niciun apel.
+const CLAUDE_FAST_MODEL = 'claude-haiku-4-5-20251001';
+const CLAUDE_STRONG_MODEL = 'claude-sonnet-5';
+const CLAUDE_TIMEOUT_MS = 90000;
+function claudeErrorText(status, msg){
+  if(status === 401) return 'Cheia API nu e valabilă sau a expirat. Verific-o în „Ajutor — AI”.';
+  if(status === 400 && /credit|billing/i.test(msg)) return 'Nu mai ai credit în contul Anthropic. Adaugă credit în Anthropic Console.';
+  if(status === 403) return 'Contul Anthropic nu permite această cerere (acces refuzat).';
+  if(status === 404) return 'Modelul AI folosit de aplicație nu mai e disponibil. Actualizează aplicația.';
+  if(status === 413) return 'Textul sau imaginea e prea mare. Încearcă ceva mai scurt.';
+  if(status === 429) return 'Prea multe cereri într-un timp scurt. Așteaptă un minut și încearcă din nou.';
+  if(status < 400) return 'Răspunsul de la Claude nu a putut fi citit. Încearcă din nou.';
+  if(status >= 500) return 'Serviciul Claude e supraîncărcat sau indisponibil acum. Încearcă din nou peste câteva minute.';
+  return `Cererea a fost respinsă (${status}): ${msg}`;
+}
 async function postClaudeMessages(body){
-  const send = (b) => fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'x-api-key': loadClaudeKey(),
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true'
-    },
-    body: JSON.stringify(b)
-  });
+  const send = async (b) => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(()=> ctrl.abort(), CLAUDE_TIMEOUT_MS);
+    try{
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-api-key': loadClaudeKey(),
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify(b),
+        signal: ctrl.signal
+      });
+      const data = await res.json().catch(err => { if(ctrl.signal.aborted) throw err; return null; });
+      return { ok: res.ok && !!data, status: res.status, data, msg: data?.error?.message || `Eroare HTTP ${res.status}` };
+    }catch(err){
+      throw new Error(ctrl.signal.aborted
+        ? 'Claude nu a răspuns la timp. Încearcă din nou.'
+        : 'Fără conexiune la Claude. Verifică internetul și încearcă din nou.');
+    }finally{ clearTimeout(timer); }
+  };
   let res = await send(body);
-  if(res.ok) return res.json();
-  let errData = await res.json().catch(()=>({}));
-  let msg = errData?.error?.message || `Eroare HTTP ${res.status}`;
-  if(body.temperature !== undefined && res.status === 400 && /temperature/i.test(msg)){
+  if(!res.ok && (res.status === 429 || res.status === 529)){ // o singura reincercare, dupa o pauza scurta
+    await new Promise(done => setTimeout(done, 2500));
+    res = await send(body);
+  }
+  if(!res.ok && body.temperature !== undefined && res.status === 400 && /temperature/i.test(res.msg)){
     const { temperature, ...withoutTemp } = body;
     res = await send(withoutTemp);
-    if(res.ok) return res.json();
-    errData = await res.json().catch(()=>({}));
-    msg = errData?.error?.message || `Eroare HTTP ${res.status}`;
   }
-  throw new Error(msg);
+  if(!res.ok) throw new Error(claudeErrorText(res.status, res.msg));
+  return res.data;
 }
-async function callClaudeConversation(systemPrompt, messages, maxTokens, temperature){
-  const body = { model: 'claude-haiku-4-5-20251001', max_tokens: maxTokens, system: systemPrompt, messages };
+// Textul complet al raspunsului (primul bloc poate fi de gandire, nu text).
+// Un raspuns gol sau taiat la limita nu trece drept reusit.
+function claudeText(data, allowTruncated){
+  const text = (data?.content || []).map(b => b.type === 'text' ? b.text : '').join('');
+  if(!text.trim()) throw new Error('Claude a trimis un răspuns gol. Încearcă din nou.');
+  if(data.stop_reason === 'max_tokens' && !allowTruncated)
+    throw new Error('Textul e prea lung: răspunsul a fost tăiat la mijloc. Împarte-l în bucăți mai scurte.');
+  return fixRomanianArtifacts(text);
+}
+// buton AI: cat ruleaza cererea nu mai poate fi apasat (o apasare dubla = doua cereri platite)
+function onClickBusy(id, fn){
+  const btn = document.getElementById(id);
+  btn.addEventListener('click', async (e)=>{
+    if(btn.disabled) return;
+    btn.disabled = true;
+    try{ await fn(e); } finally { btn.disabled = false; }
+  });
+}
+// imaginile se micsoreaza inainte de trimitere: pozele de telefon depasesc limita acceptata
+async function prepareAiImage(blob){
+  let bmp;
+  try{ bmp = await createImageBitmap(blob); }
+  catch(e){ throw new Error('Formatul imaginii nu poate fi citit de browser. Încearcă JPG sau PNG.'); }
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bmp.width * k)); canvas.height = Math.max(1, Math.round(bmp.height * k));
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  const url = canvas.toDataURL('image/jpeg', 0.88);
+  return { url, base64: url.split(',')[1], mediaType: 'image/jpeg' };
+}
+async function callClaudeConversation(systemPrompt, messages, maxTokens, temperature, allowTruncated){
+  const body = { model: CLAUDE_FAST_MODEL, max_tokens: maxTokens, system: systemPrompt, messages };
   if(temperature !== undefined) body.temperature = temperature;
-  const data = await postClaudeMessages(body);
-  return fixRomanianArtifacts((data.content || []).map(b => b.type === 'text' ? b.text : '').join(''));
+  return claudeText(await postClaudeMessages(body), allowTruncated);
 }
 // verificarea de disponibilitate locala intoarce 4 stari posibile - nu un simplu da/nu
 async function checkVoicePartnerAvailability(){
@@ -2012,6 +2169,9 @@ function startVoicePartnerClaudeMode(){
   setVoicePartnerState('idle');
 }
 function stopVoicePartnerListening(){
+  vpRunId++;
+  if(vpClaudeHistory.length && vpClaudeHistory[vpClaudeHistory.length-1].role === 'user') vpClaudeHistory.pop();
+  if(vpState === 'speaking' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
   if(vpRecognizer){ try{ vpRecognizer.abort(); }catch(e){} vpRecognizer = null; }
   if(vpState !== 'idle') setVoicePartnerState('idle');
 }
@@ -2023,7 +2183,9 @@ document.getElementById('aiVoicePartnerUseClaudeBtn').addEventListener('click', 
 function stripEmoji(text){
   return text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}\uFE0F]/gu, '').replace(/\s{2,}/g, ' ').trim();
 }
+let vpRunId = 0; // creste la oprire/inchidere: raspunsurile sosite dupa aceea nu se mai rostesc
 async function processVoicePartnerInput(rawText){
+  const run = vpRunId;
   try{
     if(vpMode === 'local' && vpBilingualAvailable){
       // modul local, bilingv: detectam limba, traducem spre germana daca era romana,
@@ -2034,6 +2196,7 @@ async function processVoicePartnerInput(rawText){
       setVoicePartnerState('processing');
       const reply = stripEmoji(await vpSession.prompt(germanText));
       const replyRo = stripEmoji(await vpTranslatorToRO.translate(reply));
+      if(run !== vpRunId) return;
       appendVoicePartnerBilingualLine('partener', reply, replyRo);
       setVoicePartnerState('speaking');
       if(vpMuted) setVoicePartnerState('idle');
@@ -2047,17 +2210,21 @@ async function processVoicePartnerInput(rawText){
         reply = stripEmoji(await vpSession.prompt(rawText));
       } else {
         vpClaudeHistory.push({ role: 'user', content: rawText });
-        reply = stripEmoji(await callClaudeConversation(buildVoicePartnerSystemPrompt(), vpClaudeHistory, 300, AI_TEMP.chat));
-        vpClaudeHistory.push({ role: 'assistant', content: reply });
+        reply = stripEmoji(await callClaudeConversation(buildVoicePartnerSystemPrompt(), vpClaudeHistory, 300, AI_TEMP.chat, true));
+        if(run === vpRunId) vpClaudeHistory.push({ role: 'assistant', content: reply });
       }
+      if(run !== vpRunId) return;
       appendVoicePartnerLine('partener', reply);
       setVoicePartnerState('speaking');
       if(vpMuted) setVoicePartnerState('idle');
       else speakGerman(reply, ()=> setVoicePartnerState('idle'));
     }
   }catch(err){
+    if(run !== vpRunId) return;
+    // o replica fara raspuns nu ramane in istoric: urmatoarea cerere ar avea doua mesaje „user” la rand
+    if(vpClaudeHistory.length && vpClaudeHistory[vpClaudeHistory.length-1].role === 'user') vpClaudeHistory.pop();
+    setVoicePartnerState('idle'); // intai starea (goleste mesajul), apoi eroarea
     document.getElementById('aiVoicePartnerStatus').textContent = `✗ ${err.message || 'Eroare la procesare'}`;
-    setVoicePartnerState('idle');
   }
 }
 document.getElementById('aiVoicePartnerMuteBtn').addEventListener('click', function(){
@@ -2080,12 +2247,12 @@ document.getElementById('aiVoicePartnerTalkBtn').addEventListener('click', ()=>{
   vpRecognizer.interimResults = false;
   vpRecognizer.onresult = (e)=> processVoicePartnerInput(e.results[0][0].transcript);
   vpRecognizer.onerror = (e)=>{
+    setVoicePartnerState('idle'); // intai starea (goleste mesajul), apoi eroarea
     if(e.error === 'not-allowed' || e.error === 'permission-denied'){
       document.getElementById('aiVoicePartnerStatus').textContent = 'Acces la microfon refuzat — scrie în câmpul de mai jos, în schimb.';
     } else if(e.error !== 'aborted'){
       document.getElementById('aiVoicePartnerStatus').textContent = 'Nu te-am auzit — încearcă din nou, sau scrie mai jos.';
     }
-    setVoicePartnerState('idle');
   };
   vpRecognizer.onend = ()=>{ if(vpState === 'listening') setVoicePartnerState('idle'); };
   vpRecognizer.start();
@@ -2157,7 +2324,7 @@ let freqOrderedWords = [];
 let freqBandIndex = {}; // id cuvant -> index banda (0-based)
 function initFreqBands(){
   freqOrderedWords = BUILTIN
-    .filter(w => FREQ_LEVEL_ORDER.hasOwnProperty(w.level))
+    .filter(w => FREQ_LEVEL_ORDER.hasOwnProperty(w.level) && selectedLevels.has(w.level))
     .slice()
     .sort((a,b)=>{
       const la = FREQ_LEVEL_ORDER[a.level], lb = FREQ_LEVEL_ORDER[b.level];
@@ -2168,7 +2335,10 @@ function initFreqBands(){
   freqOrderedWords.forEach((w,i)=>{ freqBandIndex[w.id] = Math.floor(i / FREQ_BAND_SIZE); });
 }
 let unlockedBandCount = 1;
+// Benzile se calculeaza DOAR pe nivelurile alese: altfel cine exerseaza B1 fara sa fi terminat A1
+// nu primea cuvinte noi, ci aceleasi cuvinte runda dupa runda (bug reparat in v146)
 function refreshUnlockedBands(){
+  initFreqBands();
   const totalBands = Math.ceil(freqOrderedWords.length / FREQ_BAND_SIZE);
   let band = 0;
   while(band < totalBands){
@@ -2237,6 +2407,7 @@ const FUNCTION_WORDS = new Set([
 function classifyWord(word){
   const de = word.de.trim();
   if(word.artikel) return 'noun';
+  if(/^sich \S+(en|eln|ern)$/i.test(de)) return 'verb'; // verbe reflexive simple
   if(de.includes(' ')) return 'phrase'; // expresii/verbe cu particula, locutiuni
   const lower = de.toLowerCase();
   if(FUNCTION_WORDS.has(lower)) return 'function';
@@ -2326,12 +2497,14 @@ const ANTSYN_ENTRIES = buildAntSynEntries();
 
 function buildAntSynQuestion(entry){
   const category = classifyWord({de: entry.word, artikel:''});
+  // toate raspunsurile corecte pentru acest cuvant (ex. hart: weich / sanft) nu pot fi variante gresite
+  const alsoCorrect = new Set(ANTSYN_ENTRIES.filter(e => e.qtype === entry.qtype && e.word === entry.word).map(e => e.answer));
   const basePool = BUILTIN.filter(w => ['A1','A2','B1','B2'].includes(w.level));
   const sameCategoryWords = basePool.filter(w => classifyWord(w) === category && w.de !== entry.answer && w.de !== entry.word).map(w=>w.de);
   const antsynAlternates = ANTSYN_ENTRIES.filter(e => e.id !== entry.id && e.answer !== entry.answer && e.answer !== entry.word
       && classifyWord({de:e.answer, artikel:''}) === category).map(e=>e.answer);
 
-  let candidateWords = shuffle([...new Set(sameCategoryWords.concat(antsynAlternates))]);
+  let candidateWords = shuffle([...new Set(sameCategoryWords.concat(antsynAlternates))].filter(w => !alsoCorrect.has(w)));
   const distractors = [];
   for(const w of candidateWords){
     if(distractors.length === 3) break;
@@ -2341,7 +2514,7 @@ function buildAntSynQuestion(entry){
     const fallback = shuffle(basePool.filter(w=>w.de!==entry.answer && w.de!==entry.word)).map(w=>w.de);
     for(const w of fallback){
       if(distractors.length === 3) break;
-      if(!distractors.some(d=>d.value===w)) distractors.push({value:w, html:escapeHtml(w)});
+      if(!alsoCorrect.has(w) && !distractors.some(d=>d.value===w)) distractors.push({value:w, html:escapeHtml(w)});
     }
   }
   const correct = {value: entry.answer, html: escapeHtml(entry.answer)};
@@ -2660,7 +2833,15 @@ function buildRound(){
   refreshUnlockedBands();
   const words = activeWords();
   const card = document.getElementById('card');
-  if(words.length < 4){
+  if(practiceMode === 'mistakes' && !words.length){
+    card.innerHTML = `<div class="end-screen"><div class="score-big">✓</div>
+      <div class="score-sub">Nu ai greșeli de reluat.</div>
+      <button class="restart-btn" id="leaveMistakesBtn">Înapoi la exersare →</button></div>`;
+    document.getElementById('nextBtnBottom').classList.remove('show');
+    document.getElementById('leaveMistakesBtn').addEventListener('click', ()=> document.querySelector('.mode-chip[data-mode="smart"]').click());
+    return;
+  }
+  if(practiceMode !== 'mistakes' && words.length < 4){
     card.innerHTML = `<div class="warning">Selectează mai multe niveluri sau încarcă o listă mai mare<br>(minim 4 cuvinte distincte necesare).</div>`;
     document.getElementById('nextBtnBottom').classList.remove('show');
     return;
@@ -2668,6 +2849,8 @@ function buildRound(){
   const size = Math.min(roundSize, words.length);
   pool = practiceMode === 'smart' ? weightedSample(words, size) : shuffle(words).slice(0, size);
 
+  // la „Doar greșeli” pot ramane 1-3 cuvinte: variantele gresite se iau din tot vocabularul
+  const distractorWords = practiceMode === 'mistakes' ? words.concat(BUILTIN) : words;
   roundQuestions = pool.map(word => {
     if(word.level === 'ANTSYN') return buildAntSynQuestion(word);
     if(word.level === 'VERBS') return buildVerbQuestion(word);
@@ -2690,11 +2873,12 @@ function buildRound(){
       if(x.level === 'ANTSYN' || x.level === 'VERBS') return;
       if(formatSide(x, promptSide).value === promptVal) acceptable.add(formatSide(x, answerSide).value);
     });
-    const others = shuffle(words.filter(w => w.id !== word.id && w.level !== 'ANTSYN' && w.level !== 'VERBS'
+    const others = shuffle(distractorWords.filter(w => w.id !== word.id && w.level !== 'ANTSYN' && w.level !== 'VERBS'
       && !acceptable.has(formatSide(w, answerSide).value)));
     const wordCategory = classifyWord(word);
     const sameCategory = others.filter(o => classifyWord(o) === wordCategory);
-    const candidatePools = [sameCategory, others]; // incercam mai intai aceeasi categorie, apoi relaxam
+    // BUILTIN la final: o lista proprie mica nu are mereu 3 traduceri gresite diferite
+    const candidatePools = [sameCategory, others, distractorWords === words && others.length < 12 ? shuffle(BUILTIN.filter(w => !acceptable.has(formatSide(w, answerSide).value))) : []]; // incercam mai intai aceeasi categorie, apoi relaxam
     const distractors = [];
     for(const pool2 of candidatePools){
       for(const o of pool2){
@@ -2726,7 +2910,7 @@ function wordStageStars(id){
   if(!s || s.attempts === 0){
     return '<span class="stage-star gold" title="Apariția nr. 1">★</span>'; // prima aparitie
   }
-  const streak = s.streak || 0;
+  const streak = Math.floor(nonNegNum(s.streak));
   if(s.mistakeFlag){
     // steluta rosie fixa (marcheaza greseala recenta) + cate o galbena pt fiecare raspuns corect
     // de atunci incoace (streak e garantat 0, 1 sau 2 aici - la 3 se sterge mistakeFlag = "iertare")
@@ -2759,7 +2943,8 @@ function inlineGermanIcons(value){
   dictLink.textContent = '📖';
   dictLink.addEventListener('click', (ev) => ev.stopPropagation());
 
-  const wrap = document.createDocumentFragment();
+  const wrap = document.createElement('span');
+  wrap.className = 'opt-icons';
   wrap.appendChild(speakSpan);
   wrap.appendChild(dictLink);
   return wrap;
@@ -2784,18 +2969,21 @@ function renderQuestion(){
     <div class="prompt-area">
       <div class="prompt-label">${promptLabel}</div>
       <div class="prompt-row">
-        <div class="prompt-word">${q.prompt.html}</div>
+        <div class="prompt-word"${q.promptSide === 'de' ? ' lang="de"' : ''}>${q.prompt.html}</div>
         ${promptSpeaker}
       </div>
     </div>
     <div class="options" id="options">
-      ${q.options.map((opt,i)=>`<button class="opt" data-value="${encodeURIComponent(opt.value)}"><span class="letter">${letters[i]})</span> <span>${opt.html}</span></button>`).join("")}
+      ${q.options.map((opt,i)=>`<button class="opt" data-value="${encodeURIComponent(opt.value)}"><span class="letter">${letters[i]})</span> <span${q.answerSide === 'de' ? ' lang="de"' : ''}>${opt.html}</span></button>`).join("")}
     </div>
-    <div class="stamp" id="stamp"></div>
+    <div class="stamp" id="stamp" role="status"></div>
   `;
   document.getElementById('progressFill').style.width = ((currentIndex)/roundQuestions.length)*100 + '%';
   document.getElementById('nextBtnBottom').classList.remove('show');
-  document.querySelectorAll('.opt').forEach(btn => btn.addEventListener('click', () => handleAnswer(btn, q)));
+  document.querySelectorAll('.opt').forEach((btn, i) => {
+    if(q.answerSide === 'de') btn.appendChild(inlineGermanIcons(q.options[i].value)); // ascunse pana la raspuns
+    btn.addEventListener('click', () => handleAnswer(btn, q));
+  });
   document.getElementById('skipBtn').addEventListener('click', nextQuestion);
   if(q.promptSide === 'de'){
     document.getElementById('speakPrompt').addEventListener('click', () => speakGerman(q.prompt.value));
@@ -2820,9 +3008,7 @@ function handleAnswer(btn, q){
   // iconitele de ascultare/dictionar apar abia ACUM, dupa alegere - pe toate variantele germane,
   // nu doar cea corecta - ca sa nu influenteze/distraga alegerea utilizatorului inainte de raspuns
   if(q.answerSide === 'de'){
-    document.querySelectorAll('.opt').forEach((b,i)=>{
-      b.appendChild(inlineGermanIcons(q.options[i].value));
-    });
+    document.querySelectorAll('.opt-icons').forEach(b => b.classList.add('show'));
   }
 
   const stamp = document.getElementById('stamp');
@@ -2843,12 +3029,16 @@ function handleAnswer(btn, q){
     }
     stamp.classList.add('show');
   });
-  document.getElementById('nextBtnBottom').classList.add('show');
+  document.getElementById('progressFill').style.width = ((currentIndex+1)/roundQuestions.length)*100 + '%';
+  const nextBtn = document.getElementById('nextBtnBottom');
+  nextBtn.classList.add('show');
+  nextBtn.focus({preventScroll:true}); // tastatura/cititorul de ecran continua firesc de aici
 }
 
 function nextQuestion(){
   if(currentIndex < roundQuestions.length - 1){ currentIndex++; renderQuestion(); }
   else showEndScreen();
+  document.getElementById('card').focus({preventScroll:true});
 }
 document.getElementById('nextBtnBottom').addEventListener('click', nextQuestion);
 
@@ -2901,6 +3091,8 @@ let cvSpeakTimer = null;
 let cvRunId = 0;               // invalidează apelurile/rostirile vechi după Nouă/Înapoi
 let cvPendingDe = null;        // traducerea replicii lui, în curs
 let cvRoBase = '';             // textul RO existent în câmp când a pornit dictarea
+let cvSessionId = 0;           // se schimba doar la „Nouă”: replicile platite nu se pierd la alte intreruperi
+let cvQuickEnds = 0;           // porniri esuate la rand ale microfonului (evita repornirea la nesfarsit)
 let cvNote = '';               // mesaj de stare temporar (eroare, „nu am auzit nimic”)
 
 function cvLoadPrefs(){
@@ -2924,12 +3116,14 @@ function cvStartRecognition(lang){
   cvStopRecognition();
   cvRecLang = lang; cvRecWanted = true;
   cvCommitted = ''; cvSessionFinal = ''; cvInterim = ''; cvLowConfidence = false;
+  cvQuickEnds = 0;
   cvSpawnRecognizer();
 }
 function cvSpawnRecognizer(){
   const SR = cvSR();
   if(!SR || !cvRecWanted) return;
   const rec = new SR();
+  const startedAt = Date.now();
   cvRec = rec;
   rec.lang = cvRecLang;
   rec.continuous = false;       // pe Android, modul continuu dublează rezultatele; repornim noi
@@ -2966,6 +3160,11 @@ function cvSpawnRecognizer(){
     const piece = (cvSessionFinal || cvInterim).trim();
     if(piece) cvCommitted = (cvCommitted + ' ' + piece).trim();
     cvSessionFinal = ''; cvInterim = '';
+    cvQuickEnds = (!piece && Date.now() - startedAt < 700) ? cvQuickEnds + 1 : 0;
+    if(cvRecWanted && cvQuickEnds >= 4){
+      cvRecWanted = false; cvNote = 'Microfonul nu poate porni acum. Atinge aici ca să reîncerci.';
+      if(cvRecLang === 'ro-RO') cvRoPaused = true;
+    }
     if(cvRecWanted){
       setTimeout(()=>{ if(cvRecWanted && rec === cvRec) cvSpawnRecognizer(); }, 120);
     } else {
@@ -3158,7 +3357,7 @@ function cvRender(){
   input.readOnly = cvState !== 'ro';
   input.rows = cvState === 'ro' && input.value.trim() ? 3 : 2;
   const listening = cvRecWanted && (cvState === 'ro' || cvState === 'de');
-  stateEl.className = 'cv-state' + (listening ? ' listening' : '') + (cvState === 'ro' && cvRoPaused ? ' paused' : '');
+  stateEl.className = 'cv-state' + (listening ? ' listening' : '') + ((cvState === 'ro' && cvRoPaused) || (cvState === 'de' && !cvRecWanted) ? ' paused' : '');
   let label = '', mainLabel = '', mainDisabled = false;
   switch(cvState){
     case 'ro':
@@ -3221,12 +3420,12 @@ async function cvMainPress(){
       const lowConf = cvLowConfidence;
       if(myRun !== cvRunId) return;
       if(!heard){ cvNote = 'Nu am auzit nimic în germană.'; cvInput().value = ''; cvStartRoMic(); return; }
-      const run2 = cvRunId;
+      const run2 = cvRunId, session = cvSessionId;
       cvPendingDe = (async ()=>{
         let entry;
         try{ const r = await cvTranslateDeToRo(heard); entry = { who:'them', de: heard, ro: r.ro, unsure: r.unsure || lowConf }; }
         catch(err){ entry = { who:'them', de: heard, ro: '(traducerea a eșuat: ' + err.message + ')', unsure: true }; }
-        if(run2 === cvRunId) cvAddHistory(entry);
+        if(session === cvSessionId) cvAddHistory(entry);
         return entry;
       })();
       const pending = cvPendingDe;
@@ -3262,6 +3461,8 @@ function cvSayIntro(){
 }
 function cvStopAll(){
   cvInterruptSpeech();
+  const heardDe = cvState === 'de' ? cvHeardText() : ''; // ecran blocat in mijlocul frazei: textul auzit ramane in jurnal
+  if(heardDe) cvAddHistory({ who:'them', de: heardDe, ro: '(netradus: ascultarea a fost întreruptă)', unsure: true });
   if(cvState === 'ro' && !cvRoPaused) cvInput().value = (cvRoBase + ' ' + cvHeardText()).trim();
   cvStopRecognition();
   cvState = 'ro'; cvRoPaused = true; cvNote = '';
@@ -3288,6 +3489,9 @@ document.getElementById('cvSpeakRoToggle').addEventListener('click', ()=>{
 });
 document.getElementById('cvState').addEventListener('click', ()=>{
   if(cvState === 'ro' && cvRoPaused && loadClaudeKey().startsWith('sk-ant-')){ cvNote = ''; cvStartRoMic(); }
+  else if(cvState === 'de' && !cvRecWanted){ // eroare de microfon cat asculta germana: reluam, pastrand ce s-a auzit
+    const heard = cvCommitted; cvNote = ''; cvStartDeMic(); cvCommitted = heard; cvRenderLive();
+  }
 });
 // atingerea câmpului de text = editare: microfonul RO intră în pauză, textul rămâne
 cvInput().addEventListener('focus', ()=> cvPauseRoMic());
@@ -3315,6 +3519,7 @@ document.querySelectorAll('.cv-address').forEach(b => b.addEventListener('click'
 }));
 document.getElementById('cvResetBtn').addEventListener('click', ()=>{
   cvStopAll();
+  cvSessionId++;
   cvHistory = []; cvPendingDe = null;
   cvInput().value = ''; cvRoBase = '';
   cvRenderLog();
@@ -3598,24 +3803,41 @@ function parseRowsToWords(rows){
   const idxLevel = header.indexOf('nivel');
   if(idxDe === -1 || idxRo === -1) throw new Error('Lipsesc coloanele obligatorii "german" și/sau "romana".');
 
-  const words = [];
+  const words = [], seenIds = new Set();
   for(let i=1;i<rows.length;i++){
     const row = rows[i];
     if(!row || row.every(c => String(c||'').trim()==='')) continue;
-    const de = String(row[idxDe]||'').trim();
-    const ro = String(row[idxRo]||'').trim();
+    const de = String(row[idxDe]||'').trim().replace(/^'(?=[=+@-])/, '').slice(0, 300);
+    const ro = String(row[idxRo]||'').trim().replace(/^'(?=[=+@-])/, '').slice(0, 300);
     if(!de || !ro) continue;
     let artikel = idxArt !== -1 ? String(row[idxArt]||'').trim().toLowerCase() : '';
     if(artikel && !['der','die','das'].includes(artikel)){
       throw new Error(`Rândul ${i+1}: articol necunoscut "${artikel}".`);
     }
-    const id = idxId !== -1 && row[idxId] ? String(row[idxId]).trim() : `C-${String(words.length+1).padStart(3,'0')}`;
+    // fara coloana id: ID-ul vine din cuvant, ca o alta lista sa nu mosteneasca progresul acesteia
+    const id = idxId !== -1 && row[idxId] ? String(row[idxId]).trim().slice(0, 200) : `C-${de.toLowerCase()}|${ro.toLowerCase()}`.slice(0, 200);
+    if(id === '__proto__' || seenIds.has(id)) continue;
+    seenIds.add(id);
     words.push({id, de, ro, artikel, level:'Custom'});
   }
   if(words.length < 4) throw new Error('Fișierul trebuie să conțină cel puțin 4 cuvinte valide.');
   return words;
 }
 
+// Excel cu setari romanesti/germane salveaza CSV cu „;” si, adesea, nu in UTF-8
+function decodeTextFile(buffer){
+  const bytes = new Uint8Array(buffer);
+  if(bytes[0] === 0xFF && bytes[1] === 0xFE) return new TextDecoder('utf-16le').decode(bytes);
+  try{ return new TextDecoder('utf-8', {fatal:true}).decode(bytes); }
+  catch(e){
+    return new TextDecoder('windows-1250').decode(bytes)
+      .replace(/ş/g,'ș').replace(/ţ/g,'ț').replace(/Ş/g,'Ș').replace(/Ţ/g,'Ț');
+  }
+}
+function detectDelimiter(text){
+  const header = text.split(/\r?\n/, 1)[0];
+  return [';', '\t', ','].map(d => [d, header.split(d).length]).sort((a,b) => b[1] - a[1])[0][0];
+}
 function parseDelimited(text, delimiter){
   const rows = [];
   let row = [], field = '', inQuotes = false;
@@ -3638,6 +3860,7 @@ function parseDelimited(text, delimiter){
 
 function handleFile(e){
   const file = e.target.files[0];
+  e.target.value = ''; // acelasi fisier, corectat, poate fi ales din nou
   if(!file) return;
   const status = document.getElementById('uploadStatus');
   status.textContent = 'Se încarcă...'; status.className = 'upload-status';
@@ -3656,6 +3879,7 @@ function handleFile(e){
   };
   const fail = (err) => { status.textContent = `Eroare: ${err.message}`; status.className = 'upload-status err'; };
 
+  if(file.size > 10 * 1024 * 1024){ fail(new Error('fișierul depășește 10 MB.')); return; }
   if(name.endsWith('.xlsx') || name.endsWith('.xls')){
     status.textContent = 'Se pregătește cititorul Excel...';
     status.className = 'upload-status';
@@ -3674,14 +3898,16 @@ function handleFile(e){
       reader.readAsArrayBuffer(file);
     }).catch(fail);
   } else {
-    const delimiter = name.endsWith('.tsv') ? '\t' : ',';
     const reader = new FileReader();
     reader.onload = (ev)=>{
-      try{ finish(parseRowsToWords(parseDelimited(ev.target.result, delimiter))); }
+      try{
+        const text = decodeTextFile(ev.target.result);
+        finish(parseRowsToWords(parseDelimited(text, detectDelimiter(text))));
+      }
       catch(err){ fail(err); }
     };
     reader.onerror = ()=> fail(new Error('Nu s-a putut citi fișierul.'));
-    reader.readAsText(file, 'UTF-8');
+    reader.readAsArrayBuffer(file);
   }
 }
 
@@ -3729,6 +3955,8 @@ const BACKUP_KEYS = ['karteikarten_wordStats', 'karteikarten_prefs', 'karteikart
 // prefs/voiceURI raman EXCLUSE intentionat: sunt preferinte locale ale dispozitivului
 // (ce nivel ai selectat acum, ce voce foloseste telefonul asta), nu are sens sa le "combini"
 const BACKUP_MERGE_KEYS = ['karteikarten_wordStats', 'karteikarten_mistakeIds', 'karteikarten_streak', 'karteikarten_myWords'];
+// Maximul, nu suma: istoricul comun celor doua dispozitive s-ar numara de doua ori, iar acelasi
+// backup importat repetat ar umfla statisticile (10 -> 20 -> 30 de incercari)
 function mergeWordStats(local, imported){
   const result = {...local};
   Object.keys(imported).forEach(id=>{
@@ -3738,8 +3966,9 @@ function mergeWordStats(local, imported){
       const l = result[id], im = imported[id];
       const mostRecent = (im.lastSeenAt||0) > (l.lastSeenAt||0) ? im : l;
       result[id] = {
-        attempts: (l.attempts||0) + (im.attempts||0),
-        correct: (l.correct||0) + (im.correct||0),
+        ...mostRecent, // pastreaza si campurile adaugate de versiuni mai noi
+        attempts: Math.max(l.attempts||0, im.attempts||0),
+        correct: Math.max(l.correct||0, im.correct||0),
         streak: mostRecent.streak,
         mistakeFlag: mostRecent.mistakeFlag,
         lastSeenAt: mostRecent.lastSeenAt
@@ -3845,6 +4074,10 @@ document.getElementById('backupFileInput').addEventListener('change', (e)=>{
         status.textContent = 'Fișierul nu pare un backup valid Karteikarten.';
         return;
       }
+      if(Number(parsed._version) > 1){
+        status.textContent = 'Backup-ul e făcut cu o versiune mai nouă a aplicației. Actualizează aplicația aici, apoi reîncearcă.';
+        return;
+      }
       // backup-urile exportate inainte de v69 foloseau chei neprefixate, dintr-o perioada in care
       // localStorage era partajat cu aplicatiile-sora (franceza, greaca) - ar putea contine date
       // amestecate. Nu incercam sa le recuperam automat - mai sigur sa pornim curat.
@@ -3856,33 +4089,39 @@ document.getElementById('backupFileInput').addEventListener('change', (e)=>{
       const confirmMsg = `Combini progresul cu backup-ul din ${parsed._exportedAt ? parsed._exportedAt.slice(0,10) : 'dată necunoscută'}? Progresul (cuvinte exersate, stelute, cuvinte proprii) se combină, nu se pierde nimic de pe acest dispozitiv. Setările (nivel selectat, voce) rămân cele de-aici.`;
       if(!confirm(confirmMsg)) return;
 
-      BACKUP_MERGE_KEYS.forEach(key=>{
+      const wasEmpty = Object.keys(wordStats).length === 0; // telefon nou, fara progres
+      const parts = {
+        karteikarten_wordStats:  [cleanWordStats, {}, mergeWordStats],
+        karteikarten_myWords:    [cleanMyWords, [], mergeMyWords],
+        karteikarten_mistakeIds: [cleanMistakeIds, [], mergeMistakeIds],
+        karteikarten_streak:     [cleanStreak, null, mergeStreak]
+      };
+      const failed = [];
+      BACKUP_MERGE_KEYS.forEach(key=>{ // o parte corupta nu opreste restul, dar este raportata
         if(parsed.data[key] === undefined) return;
+        const [clean, empty, merge] = parts[key];
         try{
-          const localRaw = localStorage.getItem(key);
-          const importedParsed = JSON.parse(parsed.data[key]);
-          if(key === 'karteikarten_wordStats'){
-            const localParsed = localRaw ? JSON.parse(localRaw) : {};
-            localStorage.setItem(key, JSON.stringify(mergeWordStats(localParsed, importedParsed)));
-          } else if(key === 'karteikarten_myWords'){
-            const localParsed = localRaw ? JSON.parse(localRaw) : [];
-            localStorage.setItem(key, JSON.stringify(mergeMyWords(localParsed, importedParsed)));
-          } else if(key === 'karteikarten_mistakeIds'){
-            const localParsed = localRaw ? JSON.parse(localRaw) : [];
-            localStorage.setItem(key, JSON.stringify(mergeMistakeIds(localParsed, importedParsed)));
-          } else if(key === 'karteikarten_streak'){
-            const localParsed = localRaw ? JSON.parse(localRaw) : null;
-            localStorage.setItem(key, JSON.stringify(mergeStreak(localParsed, importedParsed)));
+          const imported = clean(JSON.parse(parsed.data[key]));
+          if(imported === null) throw new Error('format');
+          let merged = merge(readStored(key, clean, empty), imported);
+          if(key === 'karteikarten_mistakeIds'){ // greselile deja rezolvate pe unul dintre dispozitive nu reapar
+            const st = readStored('karteikarten_wordStats', cleanWordStats, {});
+            merged = merged.filter(id => !st[id] || st[id].mistakeFlag);
           }
-        }catch(err){} // o cheie individuala corupta nu opreste restul combinarii
+          if(!writeStored(key, merged)) throw new Error('stocare');
+        }catch(err){ failed.push(key.replace('karteikarten_', '')); }
       });
-      // prefs/voiceURI - le importam DOAR daca lipsesc complet local (prima folosire pe acest
-      // dispozitiv) - altfel raman neatinse, sunt preferinte locale, nu progres de combinat
-      ['karteikarten_prefs', 'karteikarten_voiceURI'].forEach(key=>{
-        if(parsed.data[key] !== undefined && localStorage.getItem(key) === null){
-          try{ localStorage.setItem(key, parsed.data[key]); }catch(err){}
-        }
-      });
+      // preferintele se preiau doar pe un dispozitiv fara progres; altfel raman cele locale
+      if(wasEmpty){
+        ['karteikarten_prefs', 'karteikarten_voiceURI'].forEach(key=>{
+          if(typeof parsed.data[key] === 'string'){ try{ localStorage.setItem(key, parsed.data[key]); }catch(err){} }
+        });
+      }
+      if(failed.length){
+        await loadStats(); await loadMistakes(); await loadMyWords();
+        status.textContent = `Backup importat doar parțial. Nu s-au putut prelua: ${failed.join(', ')}. Restul progresului e salvat.`;
+        return;
+      }
       status.textContent = 'Progres combinat. Se reîncarcă aplicația...';
       setTimeout(()=> location.reload(), 900);
     }catch(err){
@@ -3933,9 +4172,9 @@ function renderSearchResults(matches){
     return;
   }
   resultsEl.innerHTML = matches.map(w=>{
-    const artikelTxt = w.artikel ? `<span class="art art-${w.artikel}">${w.artikel}</span> ` : '';
+    const artikelTxt = w.artikel ? `<span class="art art-${escapeHtml(w.artikel)}">${escapeHtml(w.artikel)}</span> ` : '';
     return `<div class="search-result-row" data-de="${encodeURIComponent(w.de)}" style="padding:6px 0; border-bottom:1px solid var(--line); font-family:var(--font-text); font-size:0.88rem; cursor:pointer;">
-      ${artikelTxt}<b>${w.de}</b> — ${w.ro} <span style="font-family:var(--font-ui); font-size:0.62rem; color:var(--ink-soft);">[${LEVEL_LABELS[w.level]||w.level}]</span>
+      ${artikelTxt}<b>${escapeHtml(w.de)}</b> — ${escapeHtml(w.ro)} <span style="font-family:var(--font-ui); font-size:0.62rem; color:var(--ink-soft);">[${escapeHtml(LEVEL_LABELS[w.level]||w.level)}]</span>
     </div>`;
   }).join('');
   resultsEl.querySelectorAll('.search-result-row').forEach(row=>{
@@ -3956,7 +4195,7 @@ function renderAddWordPrompt(searchedText, lang, targetElId, onWordAdded){
   const colLabel = deKnown ? 'română' : 'germană';
 
   resultsEl.innerHTML = `
-    <div class="upload-status">Nu am găsit „${searchedText}" în listă.</div>
+    <div class="upload-status">Nu am găsit „${escapeHtml(searchedText)}" în listă.</div>
     <a class="btn-block" href="${dictCcUrl(searchedText)}" target="_blank" rel="noopener" style="margin-top:8px;"><span>Verifică pe dict.cc ↗</span><span>›</span></a>
     <div class="upload-status" style="margin-top:6px;">Pe pagina dict.cc, selectează doar coloana <b>${colLabel}</b> — nu tot rândul — apoi copiază (meniul nativ al telefonului).</div>
     <div style="margin-top:12px;">
@@ -4301,19 +4540,27 @@ window.addEventListener('appinstalled', () => {
 });
 installBannerClose.addEventListener('click', snoozeInstallBanner);
 
+// data LOCALA (nu UTC: intre 00:00 si 02:00 ziua ar fi fost inca cea de ieri)
+function localDateStr(d){
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
 function updateStreak(){
-  try{
-    const today = new Date().toISOString().slice(0,10);
-    const raw = localStorage.getItem('karteikarten_streak');
-    let streak = raw ? JSON.parse(raw) : {count:0, lastDate:null};
-    if(streak.lastDate !== today){
-      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0,10);
-      streak.count = (streak.lastDate === yesterday) ? streak.count + 1 : 1;
-      streak.lastDate = today;
-      localStorage.setItem('karteikarten_streak', JSON.stringify(streak));
-    }
-    return streak;
-  }catch(e){ return {count:0, lastDate:null}; }
+  const now = new Date();
+  const today = localDateStr(now);
+  const streak = readStored('karteikarten_streak', cleanStreak, {count:0, lastDate:null});
+  if(!streak.lastDate || streak.lastDate < today){
+    const yesterday = localDateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+    streak.count = (streak.lastDate === yesterday) ? streak.count + 1 : 1;
+    streak.lastDate = today;
+    writeStored('karteikarten_streak', streak);
+  }
+  return streak;
+}
+// aplicatia lasata deschisa peste noapte: ziua noua se numara la primul raspuns
+function refreshStreak(){
+  if(currentStreak.lastDate === localDateStr(new Date())) return;
+  currentStreak = updateStreak();
+  updateSummaryLine();
 }
 let currentStreak = {count:0, lastDate:null};
 
@@ -4344,9 +4591,9 @@ function sortWordListRows(rows){
 // filtrare dupa cautare - raspunde la potrivire fie in germana, fie in romana, fara sensibilitate
 // la majuscule/diacritice de baza (potrivire simpla, substring)
 function filterWordListBySearch(rows){
-  const q = wordListSearchQuery.trim().toLowerCase();
+  const q = normalizeDiacritics(wordListSearchQuery);
   if(!q) return rows;
-  return rows.filter(w => w.de.toLowerCase().includes(q) || w.ro.toLowerCase().includes(q));
+  return rows.filter(w => normalizeDiacritics(w.de).includes(q) || normalizeDiacritics(w.ro).includes(q));
 }
 function renderWordList(){
   const container = document.getElementById('wordListRows');
@@ -4572,6 +4819,11 @@ function renderPairMatch(){
   //     imediat pe atingere, ca sa lasam browser-ului timp sa recunoasca o eventuala derulare
   grid.querySelectorAll('.pm-left-box').forEach(btn=>{
     const id = btn.dataset.id;
+    btn.addEventListener('click', (e)=>{ // detail 0 = Enter/Space sau cititor de ecran; atingerile sunt tratate mai jos
+      if(e.detail !== 0 || btn.disabled) return;
+      firePairMatchLeftAction(id);
+      document.querySelector(`.pm-left-box[data-id="${CSS.escape(id)}"]`)?.focus();
+    });
     btn.addEventListener('pointerdown', (e)=>{
       if(btn.disabled) return;
       pmPressState = { id, startX:e.clientX, startY:e.clientY, moved:false, actionFired:false };
@@ -4737,7 +4989,7 @@ document.getElementById('wordListConfirmBtn').addEventListener('click', ()=>{
     document.getElementById('aiNewWordsStatus').textContent = `Cuvinte alese: ${pendingManualWords.map(w=>w.de).join(', ')} — apasă „Generează" când ești gata.`;
   }, 260);
 });
-document.getElementById('aiNewWordsManualGenerateBtn').addEventListener('click', async ()=>{
+onClickBusy('aiNewWordsManualGenerateBtn', async ()=>{
   if(!pendingManualWords.length) return;
   const knownWords = getKnownWordsForLevelGroup(pendingManualLevel);
   const knownPool = [...knownWords.core, ...knownWords.helpers];
@@ -4830,7 +5082,7 @@ document.getElementById('toggleKeyVisibilityBtn').addEventListener('click', ()=>
   claudeKeyInput.type = claudeKeyInput.type === 'password' ? 'text' : 'password';
 });
 
-document.getElementById('testClaudeBtn').addEventListener('click', async ()=>{
+onClickBusy('testClaudeBtn', async ()=>{
   const statusEl = document.getElementById('claudeTestStatus');
   const key = claudeKeyInput.value.trim();
   saveClaudeKey(key);
@@ -4849,7 +5101,7 @@ document.getElementById('testClaudeBtn').addEventListener('click', async ()=>{
         'anthropic-dangerous-direct-browser-access': 'true'
       },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+        model: CLAUDE_FAST_MODEL,
         max_tokens: 20,
         messages: [{ role: 'user', content: 'Răspunde doar cu cuvântul: Verbunden' }]
       })
@@ -4863,7 +5115,7 @@ document.getElementById('testClaudeBtn').addEventListener('click', async ()=>{
       const errData = await res.json().catch(()=>({}));
       const msg = errData?.error?.message || `Eroare HTTP ${res.status}`;
       if(res.status === 401){
-        const preview = key.length > 12 ? `${key.slice(0,8)}...${key.slice(-4)} (${key.length} caractere)` : `(doar ${key.length} caractere — pare prea scurtă!)`;
+        const preview = key.length > 12 ? `se termină în „${key.slice(-4)}”, ${key.length} caractere` : `(doar ${key.length} caractere — pare prea scurtă!)`;
         statusEl.textContent = `✗ Cheie invalidă sau expirată. Cheia trimisă: ${preview}. Verifică din nou (apasă 👁 și compară cu Anthropic Console).`;
       } else if(res.status === 403 && /cors/i.test(msg)){
         statusEl.textContent = '✗ Organizația ta Anthropic blochează accesul direct din browser. Contactează suportul Anthropic sau folosește un cont personal.';
@@ -5029,14 +5281,13 @@ Reguli stricte, obligatorii:
 
 async function callClaude(systemPrompt, contentBlocks, maxTokens, model, temperature){
   const body = {
-    model: model || 'claude-haiku-4-5-20251001',
+    model: model || CLAUDE_FAST_MODEL,
     max_tokens: maxTokens,
     system: systemPrompt,
     messages: [{ role: 'user', content: contentBlocks }]
   };
   if(temperature !== undefined) body.temperature = temperature;
-  const data = await postClaudeMessages(body);
-  return fixRomanianArtifacts(data?.content?.[0]?.text || '');
+  return claudeText(await postClaudeMessages(body));
 }
 
 /* ---------- Agentul 2: revizuire gramaticala/ortografica, dupa traducere/generare ---------- */
@@ -5130,7 +5381,7 @@ async function escalateUncertainSegments(reviewedText){
   try{
     const listText = segments.map((s,i) => `${i+1}. ${s}`).join('\n');
     const escalationPrompt = buildEscalationPrompt();
-    const result = await callClaude(escalationPrompt, [{type:'text', text: listText}], 2048, 'claude-sonnet-5', AI_TEMP.translate);
+    const result = await callClaude(escalationPrompt, [{type:'text', text: listText}], 2048, CLAUDE_STRONG_MODEL, AI_TEMP.translate);
     const fixes = (result.match(/^\[FIX\]\s*(.*)$/gm) || []).map(l => l.replace(/^\[FIX\]\s*/, ''));
     if(fixes.length !== segments.length) return reviewedText.replace(/\[UNCERTAIN\](.*?)\[\/UNCERTAIN\]/g, '$1'); // nepotrivire - scoatem doar etichetele, pastram varianta initiala
     let i = 0;
@@ -5234,7 +5485,7 @@ async function verifyFidelityViaBackTranslation(text){
     const casesText = divergences.map(d =>
       `${d.index+1}. DE: ${srcLines[d.index]}\n   RO curent: ${roLines[d.index]}\n   Motiv: ${d.reason}`
     ).join('\n');
-    const fixRaw = await callClaude(buildFidelityFixPrompt(), [{type:'text', text: casesText}], 3072, 'claude-sonnet-5', AI_TEMP.translate);
+    const fixRaw = await callClaude(buildFidelityFixPrompt(), [{type:'text', text: casesText}], 3072, CLAUDE_STRONG_MODEL, AI_TEMP.translate);
     const fixes = parseNumberedLines(fixRaw, divergences.length);
     if(!fixes) return text;
     const newLines = [...lines];
@@ -5601,8 +5852,8 @@ function markersToHighlightHtml(text){
   return escapeHtml(text).replace(/\{\{(.+?)\}\}/g, '<span class="new-word-highlight">$1</span>');
 }
 
-let lastAiExerciseTheme = '', lastAiExerciseRaw = '';
-document.getElementById('aiExerciseGenerateBtn').addEventListener('click', async ()=>{
+let lastAiExerciseTheme = '', lastAiExerciseRaw = '', lastAiExerciseSaved = null;
+onClickBusy('aiExerciseGenerateBtn', async ()=>{
   const statusEl = document.getElementById('aiExerciseStatus');
   const theme = document.getElementById('aiExerciseTheme').value.trim();
   const resultSection = document.getElementById('aiExerciseResultSection');
@@ -5688,6 +5939,8 @@ document.getElementById('aiExerciseRevealBtn').addEventListener('click', ()=>{
   const userAttempt = document.getElementById('aiExerciseUserAttempt').value.trim();
   const entry = { id: Date.now(), originalText: lastAiExerciseTheme, translatedText: lastAiExerciseRaw, source: 'exercitiu' };
   if(userAttempt) entry.exersare = userAttempt;
+  if(lastAiExerciseSaved === lastAiExerciseRaw) return; // a doua apasare nu mai adauga inca o intrare
+  lastAiExerciseSaved = lastAiExerciseRaw;
   const hist = loadAiHistory();
   hist.push(entry);
   saveAiHistory(hist);
@@ -5704,17 +5957,21 @@ document.querySelectorAll('.ai-desc-level').forEach(chip=>{
   });
 });
 document.getElementById('aiDescribeImageBtn').addEventListener('click', ()=> document.getElementById('aiDescribeImageInput').click());
+async function aiDescribeUseImage(blob){
+  const statusEl = document.getElementById('aiDescribeImagePasteStatus');
+  statusEl.textContent = 'Se pregătește imaginea...';
+  try{
+    const img = await prepareAiImage(blob);
+    aiDescribeImageBase64 = img.base64; aiDescribeImageMediaType = img.mediaType;
+    document.getElementById('aiDescribeImagePreview').src = img.url;
+    document.getElementById('aiDescribeImagePreviewBox').style.display = 'block';
+    statusEl.textContent = '';
+  }catch(err){ statusEl.textContent = `✗ ${err.message}`; }
+}
 document.getElementById('aiDescribeImageInput').addEventListener('change', (e)=>{
   const file = e.target.files[0];
-  if(!file) return;
-  aiDescribeImageMediaType = file.type || 'image/jpeg';
-  const reader = new FileReader();
-  reader.onload = ()=>{
-    aiDescribeImageBase64 = reader.result.split(',')[1];
-    document.getElementById('aiDescribeImagePreview').src = reader.result;
-    document.getElementById('aiDescribeImagePreviewBox').style.display = 'block';
-  };
-  reader.readAsDataURL(file);
+  e.target.value = '';
+  if(file) aiDescribeUseImage(file);
 });
 document.getElementById('aiDescribeImageRemoveBtn').addEventListener('click', ()=>{
   aiDescribeImageBase64 = null; aiDescribeImageMediaType = null;
@@ -5739,22 +5996,14 @@ document.getElementById('aiDescribeImagePasteBtn').addEventListener('click', asy
       statusEl.textContent = 'Nu am găsit nicio imagine în clipboard.';
       return;
     }
-    const reader = new FileReader();
-    reader.onload = ()=>{
-      aiDescribeImageMediaType = imageType;
-      aiDescribeImageBase64 = reader.result.split(',')[1];
-      document.getElementById('aiDescribeImagePreview').src = reader.result;
-      document.getElementById('aiDescribeImagePreviewBox').style.display = 'block';
-      statusEl.textContent = '';
-    };
-    reader.readAsDataURL(imageBlob);
+    await aiDescribeUseImage(imageBlob);
   }catch(err){
     statusEl.textContent = 'Nu am putut citi clipboard-ul — folosește „Din galerie".';
   }
 });
 
 let lastAiDescribeRaw = '';
-document.getElementById('aiDescribeGenerateBtn').addEventListener('click', async ()=>{
+onClickBusy('aiDescribeGenerateBtn', async ()=>{
   const statusEl = document.getElementById('aiDescribeStatus');
   const resultSection = document.getElementById('aiDescribeResultSection');
   if(!aiDescribeImageBase64){ statusEl.textContent = 'Adaugă mai întâi o poză de descris.'; return; }
@@ -5951,7 +6200,7 @@ async function generateNewWordsTexts(targetWords, knownWordsPool, levelGroup){
   }
 }
 
-document.getElementById('aiNewWordsGenerateBtn').addEventListener('click', async ()=>{
+onClickBusy('aiNewWordsGenerateBtn', async ()=>{
   const statusEl = document.getElementById('aiNewWordsStatus');
   const pickedSection = document.getElementById('aiNewWordsPickedSection');
   const pickedList = document.getElementById('aiNewWordsPickedList');
@@ -6036,17 +6285,21 @@ document.getElementById('aiVoiceBtn').addEventListener('click', ()=>{
 /* ---------- AI: imagine cu text ---------- */
 let aiImageBase64 = null, aiImageMediaType = null;
 document.getElementById('aiImageBtn').addEventListener('click', ()=> document.getElementById('aiImageInput').click());
+async function aiUseImage(blob){
+  const statusEl = document.getElementById('aiImagePasteStatus');
+  statusEl.textContent = 'Se pregătește imaginea...';
+  try{
+    const img = await prepareAiImage(blob);
+    aiImageBase64 = img.base64; aiImageMediaType = img.mediaType;
+    document.getElementById('aiImagePreview').src = img.url;
+    document.getElementById('aiImagePreviewBox').style.display = 'block';
+    statusEl.textContent = '';
+  }catch(err){ statusEl.textContent = `✗ ${err.message}`; }
+}
 document.getElementById('aiImageInput').addEventListener('change', (e)=>{
   const file = e.target.files[0];
-  if(!file) return;
-  aiImageMediaType = file.type || 'image/jpeg';
-  const reader = new FileReader();
-  reader.onload = ()=>{
-    aiImageBase64 = reader.result.split(',')[1]; // eliminam prefixul "data:image/...;base64,"
-    document.getElementById('aiImagePreview').src = reader.result;
-    document.getElementById('aiImagePreviewBox').style.display = 'block';
-  };
-  reader.readAsDataURL(file);
+  e.target.value = '';
+  if(file) aiUseImage(file);
 });
 document.getElementById('aiImageRemoveBtn').addEventListener('click', ()=>{
   aiImageBase64 = null; aiImageMediaType = null;
@@ -6072,15 +6325,7 @@ document.getElementById('aiImagePasteBtn').addEventListener('click', async ()=>{
       statusEl.textContent = 'Nu am găsit nicio imagine în clipboard — copiaz-o întâi (vezi nota de mai jos).';
       return;
     }
-    const reader = new FileReader();
-    reader.onload = ()=>{
-      aiImageMediaType = imageType;
-      aiImageBase64 = reader.result.split(',')[1];
-      document.getElementById('aiImagePreview').src = reader.result;
-      document.getElementById('aiImagePreviewBox').style.display = 'block';
-      statusEl.textContent = '';
-    };
-    reader.readAsDataURL(imageBlob);
+    await aiUseImage(imageBlob);
   }catch(err){
     statusEl.textContent = 'Nu am putut citi clipboard-ul — verifică permisiunile browserului, sau folosește „Din galerie".';
   }
@@ -6247,15 +6492,10 @@ async function openCorrectionExplain(){
 function closeCorrectionModal(){ document.getElementById('corrModal').classList.remove('show'); }
 document.getElementById('corrModalClose').addEventListener('click', closeCorrectionModal);
 document.getElementById('corrModal').addEventListener('click', e => { if(e.target.id === 'corrModal') closeCorrectionModal(); });
-document.addEventListener('keydown', e => { if(e.key === 'Escape') closeCorrectionModal(); });
 
 /* ---------- AI: istoric traduceri ---------- */
-function loadAiHistory(){
-  try{ return JSON.parse(localStorage.getItem('karteikarten_aiHistory') || '[]'); }catch(e){ return []; }
-}
-function saveAiHistory(hist){
-  try{ localStorage.setItem('karteikarten_aiHistory', JSON.stringify(hist)); }catch(e){}
-}
+function loadAiHistory(){ return readStored('karteikarten_aiHistory', cleanAiHistory, []); }
+function saveAiHistory(hist){ return writeStored('karteikarten_aiHistory', hist); }
 function saveAiHistoryEntry(originalText, rawTranslatedText, source){
   const hist = loadAiHistory();
   hist.push({ id: Date.now(), originalText, translatedText: rawTranslatedText, source: source || 'text' });
@@ -6460,8 +6700,9 @@ document.getElementById('aiHistImportInput').addEventListener('change', (e)=>{
   const reader = new FileReader();
   reader.onload = ()=>{
     try{
-      const imported = JSON.parse(reader.result);
-      if(!Array.isArray(imported)) throw new Error('format necunoscut');
+      const importedRaw = JSON.parse(reader.result);
+      const imported = cleanAiHistory(importedRaw);
+      if(imported === null || (importedRaw.length && !imported.length)) throw new Error('format necunoscut');
       const existing = loadAiHistory();
       const existingIds = new Set(existing.map(e=>e.id));
       let added = 0;
@@ -6526,7 +6767,7 @@ document.getElementById('aiHistFrequentWordsBtn').addEventListener('click', ()=>
 });
 
 let lastAiOriginal = '', lastAiResult = '', lastAiGermanOnly = '';
-document.getElementById('aiTranslateBtn').addEventListener('click', async ()=>{
+onClickBusy('aiTranslateBtn', async ()=>{
   const statusEl = document.getElementById('aiStatus');
   const inputText = document.getElementById('aiInputText').value.trim();
   const resultSection = document.getElementById('aiResultSection');
@@ -6680,6 +6921,58 @@ document.getElementById('aiDownloadBtn').addEventListener('click', ()=>{
   }
 });
 
+/* ---------- butonul Inapoi al telefonului, Esc, panouri inchise, chip-uri de la tastatura ---------- */
+const NAV_SHEETS = ['settingsSheet','moduleSheet','aiSheet','wordListSheet','pairMatchSheet'].map(id => document.getElementById(id));
+const isShown = id => document.getElementById(id).classList.contains('show');
+// cate niveluri are de inchis butonul Inapoi, din ecranul curent
+function navDepth(){
+  let d = 0;
+  if(isShown('wordListSheet')) d = wordListReturnTo === 'ai-newwords' ? 3 : wordListReturnTo === 'module' ? 2 : 1;
+  else if(isShown('aiSheet')) d = currentAiView === 'hub' ? 1 : currentAiView === 'histdetail' ? 3 : 2;
+  else if(isShown('pairMatchSheet') || isShown('moduleSheet') || isShown('settingsSheet')) d = 1;
+  return d + (isShown('corrModal') ? 1 : 0);
+}
+function navCloseTop(){ // exact butoanele ← existente, cu destinatiile lor
+  if(isShown('corrModal')) closeCorrectionModal();
+  else if(isShown('wordListSheet')) closeWordListSheet();
+  else if(isShown('pairMatchSheet')) document.getElementById('closePairMatchSheetBtn').click();
+  else if(isShown('aiSheet')) document.getElementById('aiHeaderBackBtn').click();
+  else if(isShown('moduleSheet')) closeModuleSheet();
+  else if(isShown('settingsSheet')) closeSheet();
+  else return false;
+  return true;
+}
+let navPushed = 0, navSkipPop = false, navSyncTimer = null;
+function navSync(){
+  const depth = navDepth();
+  if(depth > navPushed){ while(navPushed < depth) history.pushState({ kkNav: ++navPushed }, ''); }
+  else if(depth < navPushed){ const back = navPushed - depth; navPushed = depth; navSkipPop = true; history.go(-back); }
+}
+// asteptam 350 ms: trecerea dintre doua panouri le inchide o clipa pe amandoua
+function navScheduleSync(){ clearTimeout(navSyncTimer); navSyncTimer = setTimeout(navSync, 350); }
+window.addEventListener('popstate', (e)=>{
+  if(navSkipPop){ navSkipPop = false; return; }
+  navPushed = (e.state && e.state.kkNav) || 0;
+  navCloseTop();
+  navScheduleSync();
+});
+document.addEventListener('click', navScheduleSync);
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape' && navCloseTop()) navScheduleSync();
+  const chip = e.target.closest && e.target.closest('span.chip[role="button"]');
+  if(chip && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); chip.click(); }
+});
+if(history.state && history.state.kkNav) history.replaceState(null, ''); // pagina reincarcata cu un panou deschis
+// filtrele sunt <span>: le facem butoane reale pentru tastatura si cititorul de ecran
+const CHIP_SELECTOR = '.level-chip, .preset-chip, .direction-chip, .mode-chip, .mode-radio, .theme-chip, .voice-lang-chip, .word-list-sort, .word-list-level, .pm-hidden-lang, .pm-source, .ai-hist-sort, .ai-mode-chip, .ai-simplify-level, .ai-voice-lang-chip, .ai-ex-level, .ai-ex-lang, .ai-desc-level, #customChip';
+const syncChip = c => { if(!c.classList.contains('preset-chip')) c.setAttribute('aria-pressed', c.classList.contains('active')); };
+document.querySelectorAll(CHIP_SELECTOR).forEach(c => { c.setAttribute('role', 'button'); c.tabIndex = 0; syncChip(c); });
+NAV_SHEETS.forEach(el => { el.inert = !el.classList.contains('show'); });
+new MutationObserver(list => list.forEach(({target})=>{
+  if(target.classList.contains('sheet')) target.inert = !target.classList.contains('show'); // panoul inchis nu mai primeste focus
+  else if(target.getAttribute('role') === 'button') syncChip(target);
+})).observe(document.body, { subtree:true, attributes:true, attributeFilter:['class'] });
+
 /* ---------- init ---------- */
 (async function init(){
   loadZoom();
@@ -6693,6 +6986,7 @@ document.getElementById('aiDownloadBtn').addEventListener('click', ()=>{
   loadTtsVolume();
   loadVpRole();
   loadPreferences();
+  migrateWordIds();
   currentStreak = updateStreak();
   updateMistakesChipLabel();
   updateMyWordsChipLabel();
