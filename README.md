@@ -4,6 +4,15 @@ Aplicație de exersat vocabular german-român, sub formă de PWA (Progressive We
 
 ## Actualizări recente
 
+**v150 — tema Germania: peisajul zilei și „Știai că…”**
+
+- Pe ecranul Azi apare un peisaj desenat, altul în fiecare zi: Poarta Brandenburg, Domul din Köln, Neuschwanstein, turnul de televiziune din Berlin, Speicherstadt din Hamburg, Holstentor, plaja cu Strandkörbe și case cu grinzi. În tema întunecată este noapte, cu ferestrele luminate.
+- **„Știai că…”**: 23 de fapte despre Germania și limba germană. Fiecare are un cuvânt german de ascultat și, în afară de cel calculat din vocabularul aplicației, link spre sursă. „Alt fapt” schimbă și peisajul, „Toate” deschide lista.
+- Se poate opri din Setări → Peisaj și „Știai că…”.
+- Desenele sunt SVG făcute pentru aplicație (`germania-data.js`), deci fără imagini descărcate și fără drepturi ale altcuiva. Merg offline.
+- Faptele au fost confirmate prin căutare pe web în decembrie 2026, din rezultatele căutării; paginile sursă nu au fost deschise una câte una.
+- Testat în Chromium la 320, 360, 390 și 1280 px, zoom 100% și 170%. Neverificat pe telefoane reale.
+
 **v149 — expresii la îngrijire (în verificare)**
 
 - **160 de expresii, pe 12 situații:** dimineața, igiena, toaleta, masa, mobilizarea, durerea, medicamentele, urgențele, liniștirea, predarea turei, familia, colegii. În fiecare situație: ce spui tu și ce auzi. Apeși pe o expresie și o asculți; ai și căutare.

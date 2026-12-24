@@ -1,6 +1,6 @@
 // prefixul conteaza: pe tomitaro25.github.io stau si alte aplicatii, cu cache-urile lor
 const CACHE_PREFIX = 'karteikarten-';
-const CACHE_NAME = CACHE_PREFIX + 'v149'; // aceeasi versiune ca APP_VERSION din index.html
+const CACHE_NAME = CACHE_PREFIX + 'v150'; // aceeasi versiune ca APP_VERSION din index.html
 // cache:'reload' = direct de pe server; altfel instalarea putea lua fisierele vechi din cache-ul HTTP
 const fresh = (f) => new Request(f, { cache: 'reload' });
 const APP_SHELL = [
@@ -11,7 +11,8 @@ const APP_SHELL = [
   './icon-192-maskable.png',
   './icon-512-maskable.png',
   './vocab-data.js',
-  './phrases-data.js'
+  './phrases-data.js',
+  './germania-data.js'
 ];
 // Biblioteci opționale (ex. importul Excel): salvate la instalare, ca să meargă offline din prima,
 // dar separat de APP_SHELL, ca lipsa lor să nu blocheze actualizarea.

@@ -105,6 +105,25 @@
     .tabbar button{ min-height:68px; } .tabbar [aria-current]{ background:var(--paper-dark); }
   }
 
+  /* ---------- tema Germania: peisajul zilei si „Știai că…” (germania-data.js) ----------
+     Ziua si noaptea sunt aceleasi desene, cu alte culori. Decor: fara text peste el. */
+  .scena{ --sky:#DCE9F0; --zo:#5E4030; --sc:#fff; --ss:#EDB948; --sf:#C5D2D8; --sa:#E2C69A; --sb:#BF9A67; --sk:#3B434C; --sq:#4C6B62; --sw:#5B6B78; --sr:#B8503F; --sd:#8C3A2F; --sg:#8FAE8B; --sp:#5F8A6B; --st:#6B5340; --sl:#8FB4C6; --sh:#fff; --sn:#FBF7EE; --sm:#AEB8C0; --su:#6FA08C; --se:#E3D2AE; --sy:#EBCB85; --sx:#3E74A3;
+    height:clamp(96px,20vh,176px); overflow:hidden; background:linear-gradient(var(--paper),var(--sky) 75%); }
+  html[data-theme="dark"] .scena{ --sky:#26344A; --zo:#2C1F18; --sc:#5A6880; --ss:#F4E7B8; --sf:#2C3A50; --sa:#8D7B62; --sb:#6A5B47; --sk:#15191F; --sq:#5F8379; --sw:#F6CB6B; --sr:#7E3B32; --sd:#5A2A25; --sg:#2E4538; --sp:#27463A; --st:#3E3229; --sl:#22405A; --sh:#A9C4DA; --sn:#A9A596; --sm:#6C7884; --su:#456B5E; --se:#7A6C53; --sy:#92794A; --sx:#2F5578; }
+  .scena svg{ display:block; width:100%; height:100%; overflow:visible; }
+  .scena .c{ fill:var(--sc); } .scena .s{ fill:var(--ss); } .scena .f{ fill:var(--sf); } .scena .a{ fill:var(--sa); } .scena .b{ fill:var(--sb); } .scena .k{ fill:var(--sk); } .scena .q{ fill:var(--sq); } .scena .w{ fill:var(--sw); } .scena .r{ fill:var(--sr); } .scena .d{ fill:var(--sd); } .scena .g{ fill:var(--sg); } .scena .p{ fill:var(--sp); } .scena .t{ fill:var(--st); } .scena .l{ fill:var(--sl); } .scena .h{ fill:var(--sh); } .scena .n{ fill:var(--sn); } .scena .m{ fill:var(--sm); } .scena .u{ fill:var(--su); } .scena .e{ fill:var(--se); } .scena .y{ fill:var(--sy); } .scena .x{ fill:var(--sx); }
+  .scena .c{ opacity:.8; } .scena .h{ opacity:.5; } html[data-theme="dark"] .scena .c{ opacity:.35; }
+  .scena .v{ fill:none; stroke:var(--sq); stroke-width:2.4; } .scena .z{ fill:none; stroke:var(--zo); stroke-width:1.7; }
+  .tab:not(.is-new) .scena:not([hidden]) + .tab-in{ margin-top:-22px; padding-top:0; position:relative; }
+  .fact{ background:var(--card-bg); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow-s); padding:14px 16px 8px; }
+  .fact h2{ margin:0 0 4px; font:700 1.15rem/1.3 var(--font-display); } .fact p{ margin:0; line-height:1.5; overflow-wrap:break-word; hyphens:manual; }
+  .fact-word{ display:flex; align-items:center; gap:10px; width:100%; min-height:48px; margin-top:6px; padding:4px 0; border:0; background:none; text-align:left; font:600 1rem/1.35 var(--font-ui); }
+  .fact-word span{ flex:1; min-width:0; } .fact-word small{ font-weight:400; font-size:.9rem; color:var(--ink-soft); }
+  .fact-foot{ display:flex; flex-wrap:wrap; justify-content:space-between; column-gap:16px; border-top:1px solid var(--line); }
+  .fact-foot > *{ min-height:44px; display:inline-flex; align-items:center; border:0; padding:0; background:none; color:var(--ink-soft); font:500 .9rem/1.3 var(--font-ui); overflow-wrap:anywhere; }
+  .fact-foot button{ color:var(--ink); font-weight:700; }
+  .fact-list{ display:grid; gap:10px; padding:12px 16px 24px; }
+
   /* ---------- Azi ---------- */
   .go{ border:0; border-radius:18px; background:var(--ink); color:var(--on-ink); min-height:112px; width:100%; padding:18px 20px;
     text-align:left; display:grid; align-content:center; gap:4px; font:700 1.6rem/1.15 var(--font-display); box-shadow:var(--shadow); }
@@ -327,7 +346,7 @@
     <button class="icon-btn" id="openSheetBtn" aria-label="Setări"><svg class="i"><use href="#i-set"/></svg></button>
   </header>
 
-  <main class="tab" id="tab-azi"><div class="tab-in">
+  <main class="tab" id="tab-azi"><div class="scena" id="scene" aria-hidden="true" hidden></div><div class="tab-in">
     <div class="first-pick" id="firstPick" hidden>
       <h2>De unde începi?</h2>
       <p>Alegi o dată și pornești. Poți schimba oricând.</p>
@@ -342,6 +361,7 @@
       <button class="row" id="mistakesBtn"><span>Greșeli de reluat</span><strong id="mistakesCount">0</strong></button>
       <div class="row"><span>Zile la rând<small id="streakHint" hidden>Răspunde la o întrebare azi, ca să păstrezi seria</small></span><strong id="streakCount">0</strong></div>
     </div>
+    <div class="fact" id="factCard" hidden></div>
     <div class="lab">Exersează altceva</div>
     <button class="row" id="artBtn"><span><b><span class="art art-der">der</span> <span class="art art-die">die</span> <span class="art art-das">das</span></b><small>Ghicești articolul, afli regula</small></span><svg class="i"><use href="#i-next"/></svg></button>
     <button class="row" id="numBtn"><span>Numere, ore și date<small>Asculți în germană și alegi</small></span><svg class="i"><use href="#i-next"/></svg></button>
@@ -506,6 +526,13 @@
       <span class="chip theme-chip" data-theme="dark">Întunecat</span>
     </div>
   </div>
+  <div class="sheet-section">
+    <div class="sheet-label">Peisaj și „Știai că…” pe ecranul Azi</div>
+    <div class="chip-row">
+      <span class="chip scene-chip active" data-scene="1">Da</span>
+      <span class="chip scene-chip" data-scene="0">Nu</span>
+    </div>
+  </div>
 
   <details class="sheet-group">
     <summary>Voce</summary>
@@ -610,6 +637,15 @@
     </div>
     <div class="phrase-list" id="phraseList"></div>
   </div>
+</div>
+
+<div class="sheet sheet-fullscreen" id="factSheet">
+  <div class="sheet-header-sticky">
+    <button class="sheet-back-btn-icon" id="factBackBtn" aria-label="Înapoi"><svg class="i"><use href="#i-back"/></svg></button>
+    <div class="sheet-title">Știai că…</div>
+    <button class="icon-btn aa-open" aria-label="Mărimea textului">Aa</button>
+  </div>
+  <div class="sheet-body-scroll"><div class="fact-list" id="factList"></div></div>
 </div>
 
 <div class="sheet sheet-fullscreen" id="wordListSheet">
@@ -1046,10 +1082,11 @@
 
 <script src="vocab-data.js"></script>
 <script src="phrases-data.js"></script>
+<script src="germania-data.js"></script>
 <script>
 
 /* Sursa completa e in vocab-data.js (VOCAB_DATA), incarcat separat pentru cache offline curat. */
-const APP_VERSION = 'v149'; // aceeasi versiune ca CACHE_NAME din sw.js
+const APP_VERSION = 'v150'; // aceeasi versiune ca CACHE_NAME din sw.js
 if(typeof VOCAB_DATA === 'undefined'){
   document.getElementById('home').hidden = true; document.getElementById('exScreen').hidden = false; document.body.classList.add('ended');
   document.getElementById('card').innerHTML = '<div class="warning">Vocabularul nu s-a putut încărca. Verifică internetul și reîncarcă pagina; progresul tău e în siguranță.<br><br><button class="restart-btn" id="reloadAppBtn">Reîncarcă</button></div>';
@@ -3052,6 +3089,52 @@ function renderNumQuestion(card, q){
 }
 
 /* ---------- file si ecranul de exercitiu ---------- */
+/* ---------- tema Germania (germania-data.js): alt fapt si alt peisaj in fiecare zi ---------- */
+const hasGermania = typeof FACTS !== 'undefined';
+let factStep = 0;
+let sceneOn = lsGet('karteikarten_scene') !== '0';
+const factWord = (de)=>{ const m = /^(der|die|das) (.+)$/.exec(de); return m ? `<span class="art art-${m[1]}">${m[1]}</span> ${m[2]}` : de; };
+function factHtml([id, , text, de, ro, url], foot = ''){
+  const src = url ? `<a href="${url}" target="_blank" rel="noopener">Sursa: ${new URL(url).hostname.replace('www.', '')}</a>` : '<span>Sursa: vocabularul aplicației</span>';
+  // cuvantul de 63 de litere se poate rupe numai intre partile lui
+  const t = text.replace(/Rindfleisch\w*ü\S+gesetz/, w => w.replace(/(fleisch|etikettierungs|überwachungs|aufgaben|übertragungs)/g, '$1\u00AD'));
+  return `<p>${t}</p><button class="fact-word" data-say="${id}"><span><span lang="de">${factWord(de)}</span> <small>${ro}</small></span>${icon('snd')}</button><div class="fact-foot">${src}${foot}</div>`;
+}
+function renderGermania(){
+  const show = hasGermania && sceneOn;
+  document.getElementById('scene').hidden = document.getElementById('factCard').hidden = !show;
+  if(!show) return;
+  const now = new Date(), day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
+  const f = FACTS[(day + factStep) % FACTS.length], box = document.getElementById('scene');
+  if(box.dataset.fact === f[0]) return; // nu redesenam la fiecare intoarcere pe Azi
+  box.dataset.fact = f[0];
+  box.innerHTML = `<svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMax meet">${SCENES[f[1]]}</svg>`;
+  document.getElementById('factCard').innerHTML = '<h2>Știai că…</h2>' + factHtml(f, '<button data-more>Alt fapt</button><button data-all>Toate</button>')
+    + `<small style="display:block;padding-bottom:8px;color:var(--ink-soft)">Sus, în imagine: ${SCENE_NAMES[f[1]]}</small>`;
+}
+function closeFactSheet(){
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  document.getElementById('factSheet').classList.remove('show'); document.getElementById('sheetOverlay').classList.remove('show');
+}
+function onFactClick(e){
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.say) speakGerman(FACTS.find(f => f[0] === b.dataset.say)[3]);
+  else if('more' in b.dataset){ factStep++; renderGermania(); document.querySelector('#factCard [data-more]').focus({preventScroll:true}); }
+  else {
+    document.getElementById('factList').innerHTML = FACTS.map(f => `<div class="fact">${factHtml(f)}</div>`).join('');
+    document.getElementById('factSheet').classList.add('show'); document.getElementById('sheetOverlay').classList.add('show');
+  }
+}
+['factCard', 'factList'].forEach(id => document.getElementById(id).addEventListener('click', onFactClick));
+document.getElementById('factBackBtn').addEventListener('click', closeFactSheet);
+document.querySelectorAll('.scene-chip').forEach(c => {
+  c.classList.toggle('active', (c.dataset.scene === '1') === sceneOn);
+  c.addEventListener('click', ()=>{
+    sceneOn = c.dataset.scene === '1'; lsSet('karteikarten_scene', c.dataset.scene);
+    document.querySelectorAll('.scene-chip').forEach(x => x.classList.toggle('active', x === c));
+    renderGermania();
+  });
+});
 const TAB_TITLES = { azi: 'Azi', cuvinte: 'Cuvinte', vorbeste: 'Vorbește', progres: 'Progres' };
 let currentTab = 'azi';
 const exScreen = document.getElementById('exScreen'), homeScreen = document.getElementById('home');
@@ -3096,6 +3179,7 @@ function refreshHome(){
   const map = allWordsById(), wrong = mistakeIds.filter(id => map[id]).length;
   const isNew = !Object.keys(wordStats).length && lsGet('karteikarten_prefs') === null;
   document.getElementById('firstPick').hidden = !isNew;
+  document.getElementById('tab-azi').classList.toggle('is-new', isNew);
   document.getElementById('todayMain').hidden = isNew;
   const plan = !normalRound && practiceMode === 'smart' ? planToday() : null, todo = plan ? planText(plan) : '';
   document.getElementById('newPerDayBox').hidden = practiceMode !== 'smart';
@@ -3109,6 +3193,7 @@ function refreshHome(){
   document.getElementById('practicedCount').textContent = getPracticedWords().length;
   document.getElementById('myWordsCount').textContent = myWords.length;
   document.getElementById('myWordsHint').textContent = myWords.length ? 'Apasă ca să le exersezi' : 'Caută un cuvânt care lipsește, ca să-l adaugi';
+  renderGermania();
   if(currentTab === 'progres') renderProgress();
 }
 
@@ -3709,7 +3794,7 @@ document.getElementById('aiHubTranslateBtn').addEventListener('click', ()=> show
 function closeAllSheets(){
   closeSheet(); // include si memorarea selectiei de niveluri
   closeAiSheet();
-  ['wordListSheet','pairMatchSheet','practiceSheet','phraseSheet'].forEach(id=> document.getElementById(id).classList.remove('show'));
+  ['wordListSheet','pairMatchSheet','practiceSheet','phraseSheet','factSheet'].forEach(id=> document.getElementById(id).classList.remove('show'));
   document.getElementById('wordListFloatingConfirmBtn').style.display = 'none';
   window.speechSynthesis.cancel(); pmSelectedLeftId = null; // efectele secundare din closePairMatchSheet
   sheetOverlay.classList.remove('show');
@@ -7003,7 +7088,7 @@ document.getElementById('aiDownloadBtn').addEventListener('click', ()=>{
 });
 
 /* ---------- butonul Inapoi al telefonului, Esc, panouri inchise, chip-uri de la tastatura ---------- */
-const NAV_SHEETS = ['settingsSheet','practiceSheet','phraseSheet','aiSheet','wordListSheet','pairMatchSheet','aaSheet'].map(id => document.getElementById(id));
+const NAV_SHEETS = ['settingsSheet','practiceSheet','phraseSheet','factSheet','aiSheet','wordListSheet','pairMatchSheet','aaSheet'].map(id => document.getElementById(id));
 const isShown = id => document.getElementById(id).classList.contains('show');
 // cate niveluri are de inchis butonul Inapoi, din ecranul curent
 function navDepth(){
@@ -7011,7 +7096,7 @@ function navDepth(){
   if(isShown('wordListSheet')) d += wordListReturnTo === 'ai-newwords' ? 2 : 1;
   else if(isShown('aiSheet')) d += currentAiView === 'histdetail' ? 2 : 1;
   else if(isShown('phraseSheet')) d += phraseGroup ? 2 : 1;
-  else if(isShown('pairMatchSheet') || isShown('practiceSheet') || isShown('settingsSheet')) d++;
+  else if(isShown('factSheet') || isShown('pairMatchSheet') || isShown('practiceSheet') || isShown('settingsSheet')) d++;
   return d;
 }
 function navCloseTop(){ // exact butoanele ← existente, cu destinatiile lor
@@ -7021,6 +7106,7 @@ function navCloseTop(){ // exact butoanele ← existente, cu destinatiile lor
   else if(isShown('pairMatchSheet')) document.getElementById('closePairMatchSheetBtn').click();
   else if(isShown('aiSheet')) document.getElementById('aiHeaderBackBtn').click();
   else if(isShown('practiceSheet')) closePracticeSheet();
+  else if(isShown('factSheet')) closeFactSheet();
   else if(isShown('phraseSheet')) document.getElementById('phraseBackBtn').click();
   else if(isShown('settingsSheet')) closeSheet();
   else if(!exScreen.hidden) closeExercise();
