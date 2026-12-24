@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+const lib='./lib.js';
+const {SPEECH}=require(lib);
+const U='http://localhost:8146/index.html';
+exports.open=async(o={})=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',...(o.ctx||{})});
+ const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('dialog',d=>d.accept());await c.route('**api.anthropic.com/**',r=>r.abort());
+ await c.addInitScript(SPEECH);
+ await c.addInitScript(()=>{window.SpeechSynthesisUtterance=class{constructor(t){this.text=t}}});
+ if(o.voice!==false)await c.addInitScript(()=>{speechSynthesis.getVoices=()=>[{voiceURI:'de',name:'Anna',lang:'de-DE',localService:true}]});
+ if(o.ls)await c.addInitScript(ls=>{if(sessionStorage.__s)return;sessionStorage.__s=1;for(const k in ls)localStorage.setItem('karteikarten_'+k,typeof ls[k]==='string'?ls[k]:JSON.stringify(ls[k]))},o.ls);
+ await p.goto(U+(o.q||''));await p.waitForSelector('body[data-ready]',{timeout:9000});p.done=()=>b.close();return p};
+let f=0;exports.check=(n,ok,i='')=>{if(!ok)f++;console.log((ok?'OK   ':'BUG  ')+n+(i!==''?' -> '+i:''))};exports.end=()=>{process.exitCode=f?1:0};
+process.on('unhandledRejection',e=>{console.log('ESEC',e.message.slice(0,400));process.exit(2)});

@@ -8,6 +8,7 @@ Aplicație de exersat vocabular german-român, sub formă de PWA (Progressive We
 
 - Pe ecranul Azi apare un peisaj desenat, altul în fiecare zi: Poarta Brandenburg, Domul din Köln, Neuschwanstein, turnul de televiziune din Berlin, Speicherstadt din Hamburg, Holstentor, plaja cu Strandkörbe și case cu grinzi. În tema întunecată este noapte, cu ferestrele luminate.
 - **„Știai că…”**: 23 de fapte despre Germania și limba germană. Fiecare are un cuvânt german de ascultat și, în afară de cel calculat din vocabularul aplicației, link spre sursă. „Alt fapt” schimbă și peisajul, „Toate” deschide lista.
+- Folderul `ghid-aplicatii-sora/` conține ghidul și prompturile pentru aplicațiile franceză și greacă, plus testele automate (`ghid-aplicatii-sora/teste/ruleaza.sh`).
 - Se poate opri din Setări → Peisaj și „Știai că…”.
 - Desenele sunt SVG făcute pentru aplicație (`germania-data.js`), deci fără imagini descărcate și fără drepturi ale altcuiva. Merg offline.
 - Faptele au fost confirmate prin căutare pe web în decembrie 2026, din rezultatele căutării; paginile sursă nu au fost deschise una câte una.
@@ -425,6 +426,7 @@ Audit din decembrie 2026, pe tot proiectul, cu șase roluri independente (UX/UI,
 - `index.html` — aplicația
 - `vocab-data.js` — baza de vocabular (7.058 de intrări: A1–B2, Suplimentar, Îngrijire)
 - `phrases-data.js` — expresiile pentru îngrijire, pe situații
+- `germania-data.js` — peisajele zilei și faptele „Știai că…”, cu surse
 - `manifest.json` — configurare PWA (nume, iconițe, mod de afișare)
 - `sw.js` — service worker (funcționare offline)
 - `icon-192.png`, `icon-512.png` — iconițele aplicației
