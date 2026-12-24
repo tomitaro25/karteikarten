@@ -4,6 +4,13 @@ Aplicație de exersat vocabular german-român, sub formă de PWA (Progressive We
 
 ## Actualizări recente
 
+**v149 — expresii la îngrijire (în verificare)**
+
+- **160 de expresii, pe 12 situații:** dimineața, igiena, toaleta, masa, mobilizarea, durerea, medicamentele, urgențele, liniștirea, predarea turei, familia, colegii. În fiecare situație: ce spui tu și ce auzi. Apeși pe o expresie și o asculți; ai și căutare.
+- **Exersare:** runde de 10. Ce spui tu se întreabă din română în germană, ce auzi se întreabă din germană în română.
+- Textele sunt în `phrases-data.js`. **Nu au fost încă verificate de un vorbitor nativ**, iar aplicația afișează acest lucru. După verificare: `PHRASES_VERIFIED = true`. Numerele expresiilor nu se schimbă, fiindcă de ele se leagă progresul.
+- Expresiile nu intră în planul zilei, dar greșelile apar la „Greșeli de reluat”.
+
 **v148 — planul zilei**
 
 - **„Azi” îți spune ce ai de făcut:** cuvintele care trebuie repetate și cele noi. Fiecare cuvânt revine când ești aproape să-l uiți, tot mai rar pe măsură ce îl știi (algoritmul FSRS-6, parametrii impliciți, țintă de reținere 90%). Când planul e gata, aplicația o spune; poți face oricâte runde în plus.
@@ -408,6 +415,7 @@ Audit din decembrie 2026, pe tot proiectul, cu șase roluri independente (UX/UI,
 
 - `index.html` — aplicația
 - `vocab-data.js` — baza de vocabular (7.058 de intrări: A1–B2, Suplimentar, Îngrijire)
+- `phrases-data.js` — expresiile pentru îngrijire, pe situații
 - `manifest.json` — configurare PWA (nume, iconițe, mod de afișare)
 - `sw.js` — service worker (funcționare offline)
 - `icon-192.png`, `icon-512.png` — iconițele aplicației
@@ -417,7 +425,7 @@ Audit din decembrie 2026, pe tot proiectul, cu șase roluri independente (UX/UI,
 
 - **Runda de 15 cuvinte:** germană ⇄ română, 4 variante din aceeași categorie gramaticală, pronunție și link dict.cc. Greșelile revin în aceeași rundă.
 - **Niveluri** A1–B2, Suplimentar, Îngrijire, cuvintele tale și liste CSV/TSV/XLSX, combinabile. Direcție la alegere, ordine după planul zilei (repetare la intervale, FSRS-6) sau la întâmplare.
-- **Exerciții separate:** der/die/das, numere-ore-date după auz, conjugare (137 de verbe, 4.110 întrebări), antonime și sinonime (426 de întrebări), perechi, greșeli de reluat.
+- **Exerciții separate:** expresii la îngrijire pe situații, der/die/das, numere-ore-date după auz, conjugare (137 de verbe, 4.110 întrebări), antonime și sinonime (426 de întrebări), perechi, greșeli de reluat.
 - **Cuvinte:** căutare scrisă și vocală, tolerantă la diacritice; adaugi cuvintele care lipsesc; liste cu cele exersate și greșite.
 - **Vorbește (opțional, cu cheia ta Claude):** conversație tradusă, traducere, corectură, simplificare, texte din cuvintele tale, descriere de poze, partener de conversație.
 - **Progres:** serie de zile, răspunsuri pe zi, progres pe niveluri, backup `.json` și export CSV.

@@ -119,6 +119,7 @@
   .grid2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:10px; }
   @media (max-width:520px){ .grid2 > .row:last-child:nth-child(odd){ grid-column:1 / -1; } }
   .word-list-row{ border-color:var(--line); }
+  .phrase-list{ display:grid; gap:10px; margin-top:12px; } .phrase-list .row span[lang]{ font-family:var(--font-text); font-size:1.1rem; } .phrase-list .row small{ font-family:var(--font-ui); margin-top:2px; }
   .lab, .sheet-label{ font:500 0.9rem/1.4 var(--font-ui); color:var(--ink-soft); }
   .lab{ margin-top:8px; } .sheet-label{ margin-bottom:8px; }
   .first-pick{ display:grid; gap:10px; } .first-pick h2{ font:700 1.5rem/1.2 var(--font-display); margin:0; } .first-pick p{ margin:0 0 4px; color:var(--ink-soft); }
@@ -170,7 +171,7 @@
   .options{ display:flex; flex-direction:column; gap:10px; }
   .opt, .pm-left-box, .pm-right-box{ text-align:left; font:500 1.1rem/1.35 var(--font-text); background:var(--card-bg); color:var(--ink); border:1px solid var(--line);
     border-radius:var(--r); padding:8px 16px; min-height:56px; width:100%; display:flex; gap:10px; align-items:center; box-shadow:var(--shadow-s); overflow-wrap:break-word; }
-  .opt > span:first-child{ min-width:0; flex:1; hyphens:auto; }
+  .opt > span:first-child{ min-width:0; flex:1; hyphens:auto; hyphenate-limit-chars:10 4 4; }
   .opt.has-icons{ padding-right:4px; }
   /* locul iconitelor e rezervat de la inceput, ca variantele sa nu sara dupa raspuns */
   .opt-icons{ display:flex; flex-shrink:0; visibility:hidden; } .opt-icons.show{ visibility:visible; }
@@ -344,6 +345,7 @@
     <div class="lab">Exersează altceva</div>
     <button class="row" id="artBtn"><span><b><span class="art art-der">der</span> <span class="art art-die">die</span> <span class="art art-das">das</span></b><small>Ghicești articolul, afli regula</small></span><svg class="i"><use href="#i-next"/></svg></button>
     <button class="row" id="numBtn"><span>Numere, ore și date<small>Asculți în germană și alegi</small></span><svg class="i"><use href="#i-next"/></svg></button>
+    <button class="row" id="phrasesBtn"><span>Expresii la îngrijire<small>Ce spui și ce auzi, pe situații</small></span><svg class="i"><use href="#i-next"/></svg></button>
     <div class="grid2">
       <button class="row" id="verbBtn"><span>Verbe<small>conjugare</small></span></button>
       <button class="row" id="antsynBtn"><span>Antonime<small>și sinonime</small></span></button>
@@ -592,6 +594,21 @@
     <a href="https://ko-fi.com/tomitaro25" target="_blank" rel="noopener" style="color:inherit;">o cafea pe Ko-fi</a>.
     <div id="appVersionLabel" style="margin-top:6px;"></div>
   </div>
+  </div>
+</div>
+
+<div class="sheet sheet-fullscreen" id="phraseSheet">
+  <div class="sheet-header-sticky">
+    <button class="sheet-back-btn-icon" id="phraseBackBtn" aria-label="Înapoi"><svg class="i"><use href="#i-back"/></svg></button>
+    <div class="sheet-title" id="phraseTitle"></div>
+    <button class="icon-btn aa-open" aria-label="Mărimea textului">Aa</button>
+  </div>
+  <div class="sheet-body-scroll" id="phraseScroll">
+    <div id="phraseHome">
+      <input type="search" id="phraseSearch" class="btn-block" placeholder="Caută o expresie" aria-label="Caută o expresie" style="width:100%;">
+      <div class="upload-status" id="phraseDraft" hidden>Textele nu au fost încă verificate de un vorbitor nativ.</div>
+    </div>
+    <div class="phrase-list" id="phraseList"></div>
   </div>
 </div>
 
@@ -1028,10 +1045,11 @@
 <div id="aiPrintArea"></div>
 
 <script src="vocab-data.js"></script>
+<script src="phrases-data.js"></script>
 <script>
 
 /* Sursa completa e in vocab-data.js (VOCAB_DATA), incarcat separat pentru cache offline curat. */
-const APP_VERSION = 'v148'; // aceeasi versiune ca CACHE_NAME din sw.js
+const APP_VERSION = 'v149'; // aceeasi versiune ca CACHE_NAME din sw.js
 if(typeof VOCAB_DATA === 'undefined'){
   document.getElementById('home').hidden = true; document.getElementById('exScreen').hidden = false; document.body.classList.add('ended');
   document.getElementById('card').innerHTML = '<div class="warning">Vocabularul nu s-a putut încărca. Verifică internetul și reîncarcă pagina; progresul tău e în siguranță.<br><br><button class="restart-btn" id="reloadAppBtn">Reîncarcă</button></div>';
@@ -1195,7 +1213,7 @@ function loadPreferences(){
 
 const LEVEL_LABELS = {A1:'A1', A2:'A2', B1:'B1', B2:'B2', EXT:'Suplimentar', PFLEGE:'Îngrijire', PFLEGEAUX:'Îngrijire, obiecte', MYWORDS:'Cuvintele mele', ANTSYN:'Antonime și sinonime', VERBS:'Conjugare verbe'};
 const DIRECTION_LABELS = {mixed:'ambele direcții', 'de-ro':'germană → română', 'ro-de':'română → germană'};
-const DIRECTION_AGNOSTIC_LEVELS = new Set(['ANTSYN', 'VERBS']);
+const DIRECTION_AGNOSTIC_LEVELS = new Set(['ANTSYN', 'VERBS', 'PHRASES']);
 function updateSummaryLine(){
   const el = document.getElementById('summaryLine');
   if(!el) return;
@@ -1362,7 +1380,7 @@ function allWordsById(){
   if(!builtinWordsById){
     builtinWordsById = {};
     // si verbele + antonimele: altfel greselile lor nu ajung in „Doar greșeli”
-    BUILTIN.concat(ANTSYN_ENTRIES, VERB_ENTRIES).forEach(w => builtinWordsById[w.id] = w);
+    BUILTIN.concat(ANTSYN_ENTRIES, VERB_ENTRIES, PHRASE_ENTRIES).forEach(w => builtinWordsById[w.id] = w);
   }
   const map = Object.create(builtinWordsById);
   customWords.forEach(w => map[w.id] = w);
@@ -2529,6 +2547,58 @@ function buildVerbQuestion(entry){
 /* ---------- runda ----------
    round = runda afisata. Contul se tine pe intrebari unice (base): o greseala revine dupa 3-5
    intrebari, dar reluarea nu schimba scorul, statistica sau bara de progres. */
+/* ---------- expresii pentru ingrijire (phrases-data.js) ----------
+   Ce spui tu se intreaba din romana in germana; ce auzi, din germana in romana. */
+const PHRASE_ENTRIES = typeof PHRASE_GROUPS === 'undefined' ? [] : PHRASE_GROUPS.flatMap(([group, name,, list]) =>
+  list.map(([n, who, de, ro]) => ({ id: `PHR-${group}-${n}`, de, ro, artikel: '', level: 'PHRASES', group, name, who })));
+let phraseGroup = '';
+function buildPhraseQuestion(w){
+  const side = w.who === 'h' ? 'ro' : 'de', from = w.who === 'h' ? 'de' : 'ro';
+  const same = PHRASE_ENTRIES.filter(x => x.id !== w.id && x.who === w.who);
+  const wrong = shuffle(same.filter(x => x.group === w.group)).concat(shuffle(same.filter(x => x.group !== w.group))).slice(0, 3);
+  return {
+    id: w.id, prompt: formatSide(w, from), correct: formatSide(w, side), options: shuffle([w, ...wrong].map(x => formatSide(x, side))),
+    promptSide: from, answerSide: side, direction: w.name, questionLabel: w.who === 'h' ? 'Auzi. Ce înseamnă?' : 'Cum spui în germană?', noDict: true
+  };
+}
+const phraseRow = (w)=> `<button class="row" data-phrase="${w.id}"><span lang="de">${escapeHtml(w.de)}<small lang="ro">${escapeHtml(w.ro)}</small></span>${icon('snd')}</button>`;
+function renderPhrases(){
+  const home = !phraseGroup, q = home ? normalizeDiacritics(document.getElementById('phraseSearch').value) : '';
+  document.getElementById('phraseHome').hidden = !home;
+  document.getElementById('phraseDraft').hidden = PHRASES_VERIFIED;
+  document.getElementById('phraseTitle').textContent = home ? 'Expresii la îngrijire' : PHRASE_GROUPS.find(g => g[0] === phraseGroup)[1];
+  const list = PHRASE_ENTRIES.filter(w => home ? normalizeDiacritics(w.de + ' ' + w.ro).includes(q) : w.group === phraseGroup);
+  document.getElementById('phraseList').innerHTML = home && !q
+    ? PHRASE_GROUPS.map(([id, name, hint, l]) => `<button class="row" data-group="${id}"><span>${name}<small>${hint}</small></span><strong>${l.length}</strong></button>`).join('')
+    : home ? (list.map(phraseRow).join('') || '<div class="upload-status">Nicio expresie găsită.</div>')
+    : `<button class="go" data-train>Exersează<small>${Math.min(10, list.length)} expresii</small></button>
+       <div class="lab">Spui tu</div>${list.filter(w => w.who === 'm').map(phraseRow).join('')}
+       <div class="lab">Auzi</div>${list.filter(w => w.who === 'h').map(phraseRow).join('')}`;
+}
+let phraseHomeScroll = 0;
+function showPhraseGroup(id){
+  const box = document.getElementById('phraseScroll');
+  if(id) phraseHomeScroll = box.scrollTop;
+  phraseGroup = id; renderPhrases(); box.scrollTop = id ? 0 : phraseHomeScroll;
+}
+function closePhraseSheet(){
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  document.getElementById('phraseSheet').classList.remove('show'); document.getElementById('sheetOverlay').classList.remove('show');
+}
+document.getElementById('phrasesBtn').hidden = !PHRASE_ENTRIES.length;
+document.getElementById('phrasesBtn').addEventListener('click', ()=>{
+  document.getElementById('phraseSearch').value = ''; phraseHomeScroll = 0; showPhraseGroup('');
+  document.getElementById('phraseSheet').classList.add('show'); document.getElementById('sheetOverlay').classList.add('show');
+});
+document.getElementById('phraseBackBtn').addEventListener('click', ()=> phraseGroup ? showPhraseGroup('') : closePhraseSheet());
+document.getElementById('phraseSearch').addEventListener('input', renderPhrases);
+document.getElementById('phraseList').addEventListener('click', (e)=>{
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.group) showPhraseGroup(b.dataset.group);
+  else if(b.dataset.phrase) speakGerman(PHRASE_ENTRIES.find(w => w.id === b.dataset.phrase).de);
+  else { closePhraseSheet(); openExercise('phrases'); }
+});
+
 let round = null;
 let normalRound = null; // runda din „Ce exersezi”, inchisa la mijloc: se continua de unde a ramas
 const MAX_RETRIES = 2;
@@ -2540,12 +2610,14 @@ function wordsFor(kind){
     return mistakeIds.map(id => map[id]).filter(Boolean);
   }
   if(kind === 'mywords') return myWords;
+  if(kind === 'phrases') return PHRASE_ENTRIES.filter(w => w.group === phraseGroup);
   if(ROUND_LEVELS[kind]) return (kind === 'verbe' ? VERB_ENTRIES : ANTSYN_ENTRIES);
   return activeWords();
 }
 function makeQuestion(word, words, distractorWords){
   if(word.level === 'ANTSYN') return buildAntSynQuestion(word);
   if(word.level === 'VERBS') return buildVerbQuestion(word);
+  if(word.level === 'PHRASES') return buildPhraseQuestion(word);
   let deToRo;
   if(selectedDirection === 'de-ro') deToRo = true;
   else if(selectedDirection === 'ro-de') deToRo = false;
@@ -2609,7 +2681,7 @@ function buildRound(kind = 'normal'){
          <button class="restart-btn" data-go="home">Înapoi la Azi</button></div>`;
     return;
   }
-  const size = Math.min(roundSize, words.length);
+  const size = Math.min(kind === 'phrases' ? 10 : roundSize, words.length);
   const smart = practiceMode === 'smart' && kind !== 'mistakes';
   pool = !smart ? shuffle(words).slice(0, size)
     : kind === 'normal' ? planRound(words, size) : weightedSample(words, size);
@@ -2698,7 +2770,7 @@ function renderQuestion(){
 function renderChoiceQuestion(card, q){
   const promptSpeaker = q.promptSide === 'de'
     ? `<button class="speak-btn" id="speakPrompt" aria-label="Ascultă">${icon('snd')}</button>
-       <a class="speak-btn" href="${dictCcUrl(q.prompt.value)}" target="_blank" rel="noopener" aria-label="dict.cc">${icon('dict')}</a>` : '';
+       ${q.noDict ? '' : `<a class="speak-btn" href="${dictCcUrl(q.prompt.value)}" target="_blank" rel="noopener" aria-label="dict.cc">${icon('dict')}</a>`}` : '';
   const promptLabel = q.questionLabel || (q.promptSide === 'de' ? 'Ce înseamnă?' : 'Cum se spune în germană?');
   const left = `${q.questionLabel ? `<span>${q.direction}</span>` : ''}${q.isSeparable ? '<span class="sep-tag">verb separabil</span>' : ''}${wordStageStars(q.id)}`;
   card.innerHTML = `
@@ -2716,7 +2788,7 @@ function renderChoiceQuestion(card, q){
       ${q.options.map(opt => `<button class="opt${q.answerSide === 'de' ? ' has-icons' : ''}" data-value="${encodeURIComponent(opt.value)}"><span${q.answerSide === 'de' ? ' lang="de"' : ''}>${opt.html}</span>${MARKS}</button>`).join('')}
     </div>`;
   card.querySelectorAll('.opt').forEach((btn, i) => {
-    if(q.answerSide === 'de') btn.appendChild(inlineGermanIcons(q.options[i].value)); // ascunse pana la raspuns
+    if(q.answerSide === 'de') { const ic = inlineGermanIcons(q.options[i].value); if(q.noDict) ic.lastChild.remove(); btn.appendChild(ic); } // ascunse pana la raspuns
     btn.addEventListener('click', () => handleAnswer(btn, q));
   });
   if(q.promptSide === 'de') document.getElementById('speakPrompt').addEventListener('click', () => speakGerman(q.prompt.value));
@@ -3637,7 +3709,7 @@ document.getElementById('aiHubTranslateBtn').addEventListener('click', ()=> show
 function closeAllSheets(){
   closeSheet(); // include si memorarea selectiei de niveluri
   closeAiSheet();
-  ['wordListSheet','pairMatchSheet','practiceSheet'].forEach(id=> document.getElementById(id).classList.remove('show'));
+  ['wordListSheet','pairMatchSheet','practiceSheet','phraseSheet'].forEach(id=> document.getElementById(id).classList.remove('show'));
   document.getElementById('wordListFloatingConfirmBtn').style.display = 'none';
   window.speechSynthesis.cancel(); pmSelectedLeftId = null; // efectele secundare din closePairMatchSheet
   sheetOverlay.classList.remove('show');
@@ -6931,13 +7003,14 @@ document.getElementById('aiDownloadBtn').addEventListener('click', ()=>{
 });
 
 /* ---------- butonul Inapoi al telefonului, Esc, panouri inchise, chip-uri de la tastatura ---------- */
-const NAV_SHEETS = ['settingsSheet','practiceSheet','aiSheet','wordListSheet','pairMatchSheet','aaSheet'].map(id => document.getElementById(id));
+const NAV_SHEETS = ['settingsSheet','practiceSheet','phraseSheet','aiSheet','wordListSheet','pairMatchSheet','aaSheet'].map(id => document.getElementById(id));
 const isShown = id => document.getElementById(id).classList.contains('show');
 // cate niveluri are de inchis butonul Inapoi, din ecranul curent
 function navDepth(){
   let d = (currentTab === 'azi' ? 0 : 1) + (exScreen.hidden ? 0 : 1) + (isShown('aaSheet') ? 1 : 0) + (isShown('corrModal') ? 1 : 0);
   if(isShown('wordListSheet')) d += wordListReturnTo === 'ai-newwords' ? 2 : 1;
   else if(isShown('aiSheet')) d += currentAiView === 'histdetail' ? 2 : 1;
+  else if(isShown('phraseSheet')) d += phraseGroup ? 2 : 1;
   else if(isShown('pairMatchSheet') || isShown('practiceSheet') || isShown('settingsSheet')) d++;
   return d;
 }
@@ -6948,6 +7021,7 @@ function navCloseTop(){ // exact butoanele ← existente, cu destinatiile lor
   else if(isShown('pairMatchSheet')) document.getElementById('closePairMatchSheetBtn').click();
   else if(isShown('aiSheet')) document.getElementById('aiHeaderBackBtn').click();
   else if(isShown('practiceSheet')) closePracticeSheet();
+  else if(isShown('phraseSheet')) document.getElementById('phraseBackBtn').click();
   else if(isShown('settingsSheet')) closeSheet();
   else if(!exScreen.hidden) closeExercise();
   else if(currentTab !== 'azi') showTab('azi');
