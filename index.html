@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Karteikarten">
 <meta name="theme-color" content="#FAF9F6">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192-maskable.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>Karteikarten — Deutsch ⇄ Română</title>
 <meta name="description" content="Flashcard-uri germană–română, niveluri A1–B2: pronunție, conjugări, exerciții și AI opțional. Gratuit, funcționează și offline.">
@@ -1086,7 +1086,7 @@
 <script>
 
 /* Sursa completa e in vocab-data.js (VOCAB_DATA), incarcat separat pentru cache offline curat. */
-const APP_VERSION = 'v150'; // aceeasi versiune ca CACHE_NAME din sw.js
+const APP_VERSION = 'v151'; // aceeasi versiune ca CACHE_NAME din sw.js
 if(typeof VOCAB_DATA === 'undefined'){
   document.getElementById('home').hidden = true; document.getElementById('exScreen').hidden = false; document.body.classList.add('ended');
   document.getElementById('card').innerHTML = '<div class="warning">Vocabularul nu s-a putut încărca. Verifică internetul și reîncarcă pagina; progresul tău e în siguranță.<br><br><button class="restart-btn" id="reloadAppBtn">Reîncarcă</button></div>';
@@ -3924,7 +3924,7 @@ document.querySelectorAll('.new-chip').forEach(chip=>{
 /* ---------- file upload ---------- */
 document.getElementById('uploadBtn').addEventListener('click', ()=> document.getElementById('fileInput').click());
 document.getElementById('fileInput').addEventListener('change', handleFile);
-/* Biblioteca Excel (SheetJS 0.18.5, ~880 KB) - gazduita in lib/ si incarcata DOAR la primul
+/* Biblioteca Excel (SheetJS 0.20.3, ~950 KB) - gazduita in lib/ si incarcata DOAR la primul
    import de .xlsx/.xls, nu la fiecare pornire (inainte: script blocant in <head>, de pe cdnjs,
    citit si executat la fiecare deschidere a aplicatiei). Dupa prima folosire ramane in cache-ul
    service worker-ului, deci merge si offline. CSV/TSV nu au nevoie deloc de ea. */

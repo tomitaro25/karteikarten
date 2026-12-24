@@ -1,0 +1,31 @@
+name: Teste
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instaleaza browserul de test
+        working-directory: ghid-aplicatii-sora/teste
+        run: |
+          npm i --no-save --no-package-lock --silent playwright@1.63.0 ts-fsrs@5.4.2
+          npx playwright install --with-deps chromium
+      - name: Ruleaza testele
+        run: PARALEL=3 ghid-aplicatii-sora/teste/ruleaza.sh
+      - name: Pastreaza jurnalele si capturile la esec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rezultate-teste
+          path: ghid-aplicatii-sora/teste/out
+          retention-days: 7

@@ -4,6 +4,13 @@ Aplicație de exersat vocabular german-român, sub formă de PWA (Progressive We
 
 ## Actualizări recente
 
+**v151 — iconiță nouă, cititor Excel actualizat, teste automate**
+
+- **Iconița:** trei fișe în culorile der/die/das, cu ß în față. La fel și imaginea care apare când trimiți linkul (`og-image.png`). Pe iPhone, colțurile iconiței nu mai pot apărea negre.
+- **Securitate:** biblioteca Excel a trecut de la SheetJS 0.18.5 la 0.20.3, luată de pe site-ul oficial. Versiunile vechi aveau vulnerabilități cunoscute la citirea unui fișier făcut cu rea intenție.
+- **Teste automate:** la fiecare modificare, GitHub rulează toate testele (`.github/workflows/teste.yml`). Local: `ghid-aplicatii-sora/teste/ruleaza.sh`.
+- Pe telefoanele unde aplicația e deja instalată, iconița veche poate rămâne o vreme pe ecranul principal.
+
 **v150 — tema Germania: peisajul zilei și „Știai că…”**
 
 - Pe ecranul Azi apare un peisaj desenat, altul în fiecare zi: Poarta Brandenburg, Domul din Köln, Neuschwanstein, turnul de televiziune din Berlin, Speicherstadt din Hamburg, Holstentor, plaja cu Strandkörbe și case cu grinzi. În tema întunecată este noapte, cu ferestrele luminate.

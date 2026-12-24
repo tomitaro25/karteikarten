@@ -8,4 +8,4 @@ python3 -m http.server 8146 -d ../.. >/dev/null 2>&1 & srv=$!
 trap 'kill $srv' EXIT
 sleep 1
 export APP_URL=http://localhost:8146/index.html
-ls t[0-9]*.js [01][0-9]-*.js nav.js sw.js | xargs -P6 -I{} sh -c 'timeout 110 node {} > out/{}.log 2>&1; r=$?; echo "{} iesire $r, OK: $(grep -c ^OK out/{}.log)"; grep "^BUG\|^ESEC" out/{}.log; exit $r'
+ls t[0-9]*.js [01][0-9]-*.js nav.js sw.js | xargs -P${PARALEL:-6} -I{} sh -c 'timeout 110 node {} > out/{}.log 2>&1; r=$?; echo "{} iesire $r, OK: $(grep -c ^OK out/{}.log)"; grep "^BUG\|^ESEC" out/{}.log; exit $r'

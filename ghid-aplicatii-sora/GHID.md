@@ -208,7 +208,7 @@ Ca să le folosești la altă aplicație, copiază folderul și schimbă: prefix
 | `t5`–`t8` | expresii, peisaj, „Știai că…”, prima deschidere |
 | `shots.js` | capturi ale tuturor ecranelor și căutare de elemente ieșite din ecran |
 
-`sw.js` conține numărul versiunii curente: actualizează-l la fiecare versiune. Uită-te la capturi, nu doar la teste: 390 px, 360 px cu zoom 170%, 1280 px, ambele teme, prima deschidere.
+`.github/workflows/teste.yml` le rulează singure pe GitHub la fiecare modificare. Uită-te la capturi, nu doar la teste: 390 px, 360 px cu zoom 170%, 1280 px, ambele teme, prima deschidere.
 
 Nu se poate verifica aici: telefoane reale, microfon, voci, AI real. Roagă utilizatorul și spune-i exact ce să încerce.
 
