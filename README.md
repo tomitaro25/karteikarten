@@ -4,6 +4,11 @@ Aplicație de exersat vocabular german-român, sub formă de PWA (Progressive We
 
 ## Actualizări recente
 
+**v152 — progresul vechi, legat de cuvintele de azi**
+
+- La curățările de vocabular din august și septembrie au dispărut dubluri și variante de scriere („Photographie”, „gerne”, al doilea „Tag”). Progresul lor rămăsese fără cuvânt. La prima deschidere, 176 de ID-uri vechi trec acum pe cuvântul rămas, fără să se piardă nimic din ce era deja acolo.
+- 13 ID-uri rămân nelegate, fiindcă acele cuvinte au fost scoase de tot (de exemplu „14. Jahrhundert vor Christus”). Nu afectează nimic.
+
 **v151 — iconiță nouă, cititor Excel actualizat, teste automate**
 
 - **Iconița:** trei fișe în culorile der/die/das, cu ß în față. La fel și imaginea care apare când trimiți linkul (`og-image.png`). Pe iPhone, colțurile iconiței nu mai pot apărea negre.
